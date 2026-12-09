@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Georgia FFA Horse Evaluation CDE Study Hub</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ffaBlue: {
+              DEFAULT: '#004c97',
+              dark: '#00356b',
+              light: '#e6f0fa',
+              mid: '#0a62b8'
+            },
+            ffaGold: {
+              DEFAULT: '#ffc845',
+              dark: '#e0a81e',
+              light: '#fff8e6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* 3D Flashcard Flip Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #004c97;
+      border-radius: 9999px;
+    }
+
+    /* Anatomy Pin Pulse */
+    @keyframes pinPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .anatomy-pin {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .anatomy-pin:hover {
+      filter: brightness(1.1);
+    }
+    .anatomy-pin-active {
+      animation: pinPulse 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (No alert() or confirm() used) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Header & Division Switcher -->
+  <header class="bg-[#004c97] text-white shadow-lg border-b-4 border-[#ffc845] sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-[#ffc845] text-[#004c97] flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-horse-head text-2xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-[#ffc845] text-[#004c97] px-2.5 py-0.5 rounded-full">
+              Georgia FFA CDE
+            </span>
+            <span id="header-division-badge" class="text-xs font-semibold bg-white/15 text-white px-2.5 py-0.5 rounded-full">
+              Junior Division (MS)
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight mt-0.5">
+            Horse Evaluation CDE Study Hub
+          </h1>
+        </div>
+      </div>
+
+      <!-- Division Switcher + Quick Stats -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+        <!-- Division Switcher Pill -->
+        <div class="bg-[#00356b] p-1 rounded-xl flex items-center border border-white/15 shadow-inner" role="group" aria-label="FFA Division Switcher">
+          <button id="btn-div-junior" onclick="setDivision('junior')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#ffc845] text-[#004c97] shadow">
+            <i class="fa-solid fa-seedling"></i>
+            <span>Junior (MS)</span>
+          </button>
+          <button id="btn-div-senior" onclick="setDivision('senior')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-white/80 hover:text-white">
+            <i class="fa-solid fa-award"></i>
+            <span>Senior (HS)</span>
+          </button>
+        </div>
+
+        <!-- Checklist Readiness Pill -->
+        <button onclick="switchTab('checklist')" class="bg-white/10 hover:bg-white/20 transition px-3 py-2 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-semibold border border-white/15">
+          <i class="fa-solid fa-clipboard-check text-[#ffc845]"></i>
+          <span>Readiness: <strong id="header-progress-text" class="text-[#ffc845]">0%</strong></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Bar -->
+    <nav class="bg-[#00356b] border-t border-white/10 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-2 min-w-max">
+        <button data-tab="study" onclick="switchTab('study')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-[#ffc845] text-[#004c97]">
+          <i class="fa-solid fa-book-open"></i>
+          <span>1. Study Modules</span>
+        </button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>2. Practice Quizzes</span>
+        </button>
+        <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-clone"></i>
+          <span>3. 3D Flashcards</span>
+        </button>
+        <button data-tab="judging" onclick="switchTab('judging')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-trophy"></i>
+          <span>4. Judging Ring &amp; Offline Video</span>
+        </button>
+        <button data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-list-check"></i>
+          <span>5. CDE Prep Checklist</span>
+        </button>
+        <!-- Senior Division Exclusive Tab -->
+        <button id="nav-tab-senior" data-tab="senior" onclick="switchTab('senior')" class="nav-tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-[#ffc845] border border-[#ffc845]/40 hover:bg-[#ffc845]/15">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span>6. Horse Management &amp; Scenarios (HS)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: STUDY MODULES                                      -->
+    <!-- ========================================================= -->
+    <section id="tab-study" class="tab-panel space-y-6">
+      <!-- Sub-Module Selector Pills -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#004c97]">Georgia FFA Equine Study Modules</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Master all four core competency areas for the Georgia FFA Horse Evaluation CDE.</p>
+          </div>
+          <span class="text-xs font-semibold bg-[#e6f0fa] text-[#004c97] px-3 py-1 rounded-full self-start sm:self-center">
+            4 Interactive Units
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button onclick="switchSubModule('anatomy')" id="sub-btn-anatomy" class="sub-mod-btn p-3 rounded-xl text-left border-2 border-[#004c97] bg-[#e6f0fa] transition-all">
+            <div class="flex items-center gap-2 font-bold text-sm text-[#004c97]">
+              <span class="w-6 h-6 rounded-lg bg-[#004c97] text-white flex items-center justify-center text-xs">1</span>
+              <span>Anatomy &amp; Blemishes</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Interactive horse diagram, unsoundness vs. blemish</p>
+          </button>
+
+          <button onclick="switchSubModule('breeds')" id="sub-btn-breeds" class="sub-mod-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white hover:border-[#004c97]/40 transition-all">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800">
+              <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs">2</span>
+              <span>Breeds &amp; Coat Colors</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Stock, Light, Draft/Pony breeds &amp; markings</p>
+          </button>
+
+          <button onclick="switchSubModule('judging-guide')" id="sub-btn-judging-guide" class="sub-mod-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white hover:border-[#004c97]/40 transition-all">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800">
+              <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs">3</span>
+              <span>Halter vs. Performance</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Evaluation priorities &amp; 4-horse mini placing drill</p>
+          </button>
+
+          <button onclick="switchSubModule('nutrition')" id="sub-btn-nutrition" class="sub-mod-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white hover:border-[#004c97]/40 transition-all">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800">
+              <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs">4</span>
+              <span>Nutrition, Digestion &amp; Tack</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Hindgut fermentation, feeding rules &amp; tack parts</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 1: ANATOMY, CONFORMATION & BLEMISHES -->
+      <div id="submod-anatomy" class="sub-mod-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Interactive SVG Horse Diagram -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#004c97]">Interactive Equine Conformation Diagram</h3>
+                <p class="text-xs text-slate-500">Tap any numbered pin (1–10) on the horse to inspect anatomy &amp; judging criteria.</p>
+              </div>
+              <span class="text-xs font-bold bg-[#ffc845] text-[#004c97] px-2.5 py-1 rounded-lg">10 Key Landmarks</span>
+            </div>
+
+            <div class="bg-gradient-to-b from-sky-50 to-emerald-50/60 rounded-2xl border border-slate-200 p-3">
+              <svg viewBox="0 0 640 400" class="w-full h-auto select-none" role="img" aria-label="Interactive Equine Anatomy Diagram">
+                <!-- Ground Shadow & Pasture Line -->
+                <ellipse cx="325" cy="362" rx="220" ry="12" fill="#cbd5e1" opacity="0.6" />
+                <line x1="30" y1="362" x2="610" y2="362" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" />
+
+                <!-- Ideal Shoulder Slope Reference Line -->
+                <line x1="190" y1="128" x2="145" y2="215" stroke="#004c97" stroke-width="2" stroke-dasharray="5 4" opacity="0.7" />
+                <text x="88" y="182" font-size="11" font-weight="700" fill="#004c97">~45° Shoulder</text>
+
+                <!-- Horse Silhouette (Clean Anatomical Vector) -->
+                <path d="
+                  M 82,112
+                  C 74,102 76,84 88,76
+                  L 94,56 L 103,72 L 112,58 L 116,76
+                  C 138,86 164,106 192,126
+                  C 225,134 275,135 322,128
+                  C 365,120 412,126 445,148
+                  C 464,162 475,186 474,218
+                  L 462,255 L 474,302 L 478,348 L 490,358 L 465,358 L 460,346 L 452,302 L 434,252
+                  L 418,298 L 424,348 L 435,358 L 410,358 L 406,346 L 398,296 L 404,238
+                  C 355,248 272,248 214,235
+                  L 204,295 L 204,348 L 215,358 L 190,358 L 187,346 L 184,295 L 176,242
+                  L 164,295 L 164,348 L 175,358 L 150,358 L 147,346 L 146,294 L 148,225
+                  C 132,210 124,185 120,162
+                  C 102,165 84,160 74,148
+                  C 67,138 72,122 82,112 Z"
+                  fill="#8b5a2b" stroke="#4a2e14" stroke-width="3" stroke-linejoin="round" />
+
+                <!-- Mane & Tail -->
+                <path d="M 114,76 C 142,84 166,102 188,122 C 174,125 154,112 135,96 Z" fill="#2d1b0e" />
+                <path d="M 465,165 C 502,175 516,232 508,295 C 495,270 492,225 473,195 Z" fill="#2d1b0e" />
+
+                <!-- Eye & Nostril Detail -->
+                <circle cx="92" cy="100" r="3.5" fill="#1e293b" />
+                <circle cx="75" cy="138" r="3" fill="#3b2310" />
+
+                <!-- Interactive Pins 1 to 10 -->
+                <g id="anatomy-pins-layer"></g>
+              </svg>
+            </div>
+
+            <!-- Quick Pin Selector Pills -->
+            <div id="anatomy-quick-pills" class="flex flex-wrap gap-1.5 mt-3"></div>
+          </div>
+
+          <!-- Selected Landmark Details Card -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div id="anatomy-detail-card" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-[#004c97] flex-1 flex flex-col justify-between">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Conformation Golden Rules Box -->
+            <div class="bg-[#004c97] text-white rounded-2xl p-5 shadow-sm">
+              <h4 class="font-extrabold text-sm uppercase tracking-wider text-[#ffc845] flex items-center gap-2">
+                <i class="fa-solid fa-ruler-combined"></i>
+                <span>FFA Golden Rules of Balance</span>
+              </h4>
+              <ul class="mt-2.5 space-y-2 text-xs sm:text-sm text-white/95">
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-check-circle text-[#ffc845] mt-0.5"></i>
+                  <span><strong>Equal Thirds:</strong> Shoulder, back/barrel, and hip should divide into three roughly equal horizontal lengths.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-check-circle text-[#ffc845] mt-0.5"></i>
+                  <span><strong>Topline vs. Underline:</strong> A short, strong back (topline) paired with a long, sweeping underline promotes athletic stride.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-check-circle text-[#ffc845] mt-0.5"></i>
+                  <span><strong>Shoulder &amp; Pastern Angle:</strong> Ideal slope is ~45°–50° to absorb concussion and lengthen stride.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unsoundnesses vs. Blemishes Reference Guide -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-[#004c97]">Unsoundnesses vs. Blemishes Reference Guide</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Crucial distinction for Georgia FFA written exams, halter classes, and oral reasons.</p>
+            </div>
+            <div class="flex gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                Unsoundness = Affects Serviceability
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                Blemish = Cosmetic Only
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Unsoundnesses Column -->
+            <div class="bg-red-50/70 rounded-2xl p-4 border border-red-200">
+              <h4 class="font-extrabold text-red-900 flex items-center gap-2 text-base mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+                <span>Unsoundnesses (Disqualifying / Severe)</span>
+              </h4>
+              <div class="space-y-2.5 text-xs sm:text-sm">
+                <div class="bg-white p-3 rounded-xl border border-red-100">
+                  <div class="font-bold text-red-900">1. Navicular Disease (Syndrome)</div>
+                  <p class="text-slate-600 mt-0.5">Degeneration/inflammation of the navicular bone &amp; bursa in the front heel. Causes short, choppy "walking on eggshells" stride.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-red-100">
+                  <div class="font-bold text-red-900">2. Founder (Laminitis)</div>
+                  <p class="text-slate-600 mt-0.5">Inflammation of sensitive laminae inside the hoof; coffin bone rotates downward. Often triggered by grain overload or lush spring grass.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-red-100">
+                  <div class="font-bold text-red-900">3. Bone Spavin (Jack Spavin)</div>
+                  <p class="text-slate-600 mt-0.5">Bony enlargement on the lower inside (medial) aspect of the hock joint causing painful hock flexion.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-red-100">
+                  <div class="font-bold text-red-900">4. Ringbone</div>
+                  <p class="text-slate-600 mt-0.5">Bony growth around the pastern or coffin joint (high or low ringbone), leading to chronic lameness.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-red-100">
+                  <div class="font-bold text-red-900">5. Bowed Tendon</div>
+                  <p class="text-slate-600 mt-0.5">Severe strain/rupture of the superficial or deep digital flexor tendon behind the cannon bone, creating a curved "bow" profile.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Blemishes Column -->
+            <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200">
+              <h4 class="font-extrabold text-amber-900 flex items-center gap-2 text-base mb-3">
+                <i class="fa-solid fa-circle-info text-amber-600"></i>
+                <span>Blemishes (Unattractive, Usually Sound)</span>
+              </h4>
+              <div class="space-y-2.5 text-xs sm:text-sm">
+                <div class="bg-white p-3 rounded-xl border border-amber-100">
+                  <div class="font-bold text-amber-900">1. Splints</div>
+                  <p class="text-slate-600 mt-0.5">Calcification of the interosseous ligament between the cannon bone and splint bone (usually medial front leg). Once "set," rarely causes lameness.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-amber-100">
+                  <div class="font-bold text-amber-900">2. Capped Hock</div>
+                  <p class="text-slate-600 mt-0.5">Fluid-filled swelling at the point of the hock caused by trauma (kicking stall walls or trailer tailgates).</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-amber-100">
+                  <div class="font-bold text-amber-900">3. Windpuffs (Windgalls)</div>
+                  <p class="text-slate-600 mt-0.5">Soft, fluid-filled distension of the joint capsule or tendon sheath just above the fetlock joint from hard work.</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-amber-100">
+                  <div class="font-bold text-amber-900">4. Wire Cuts / Saddle Sores</div>
+                  <p class="text-slate-600 mt-0.5">Superficial skin scars or white hair patches from past fence injuries or ill-fitting tack that do not impair movement.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 2: HORSE BREEDS & COAT COLORS -->
+      <div id="submod-breeds" class="sub-mod-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-[#004c97]">Horse Breeds &amp; Identification Directory</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Filter by breed group to review origin, height, build, and primary disciplines.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="breed-filter-btns">
+              <button onclick="filterBreeds('All')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white">All Breeds</button>
+              <button onclick="filterBreeds('Stock')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Stock Breeds</button>
+              <button onclick="filterBreeds('Light')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Light / Pleasure</button>
+              <button onclick="filterBreeds('DraftPony')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Draft &amp; Pony</button>
+            </div>
+          </div>
+
+          <div id="breeds-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Coat Colors & Face/Leg Markings Guide -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Coat Colors -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#004c97] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-palette text-[#ffc845]"></i>
+              <span>Equine Coat Colors &amp; Points</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm" id="coat-colors-list"></div>
+          </div>
+
+          <!-- Face & Leg Markings -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#004c97] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-shapes text-[#ffc845]"></i>
+              <span>Face &amp; Leg Markings Identification</span>
+            </h3>
+            <div class="space-y-3">
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <h4 class="font-bold text-slate-800 text-sm mb-2">Face Markings (Top to Bottom)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Star:</strong> White marking on the forehead between or above the eyes.
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Strip (Stripe):</strong> Narrow vertical white line down the nasal bone/bridge of nose.
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Snip:</strong> White marking located on the muzzle/nostril area.
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Blaze:</strong> Broad white stripe covering the width of the nasal bone down to the muzzle.
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200 sm:col-span-2">
+                    <strong class="text-[#004c97]">Bald Face:</strong> Very wide blaze extending out and around the eyes and nostrils (often with blue eyes).
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <h4 class="font-bold text-slate-800 text-sm mb-2">Leg Markings (Lowest to Highest)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Coronet:</strong> Thin white band just above the hoof wall (coronary band).
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Sock:</strong> White hair extending from the coronet up to the fetlock/ankle (halfway up cannon).
+                  </div>
+                  <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <strong class="text-[#004c97]">Stocking:</strong> White hair extending from the hoof up to or including the knee or hock.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 3: HALTER VS. PERFORMANCE JUDGING -->
+      <div id="submod-judging-guide" class="sub-mod-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Halter Priorities -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-9 h-9 rounded-xl bg-[#004c97] text-[#ffc845] flex items-center justify-center font-bold">
+                <i class="fa-solid fa-medal"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#004c97]">Halter Evaluation Priorities (In Order)</h3>
+                <p class="text-xs text-slate-500">Applies to Stock Type &amp; Hunter Type Mares and Geldings</p>
+              </div>
+            </div>
+            <ol class="space-y-2.5 text-xs sm:text-sm">
+              <li class="p-3 rounded-xl bg-[#e6f0fa] border border-[#004c97]/20">
+                <strong class="text-[#004c97]">1. Balance &amp; Symmetry (Most Important):</strong> Proportional equal thirds, clean throatlatch, sloped shoulder, short back, long underline, and level croup.
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-slate-900">2. Structural Correctness &amp; Travel:</strong> Straight legs when viewed front/rear (no toe-in/out, knock-knees, or sickle hocks) + straight, true tracking at walk and trot.
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-slate-900">3. Breed &amp; Sex Character:</strong> Refined, feminine head/neck in mares; bold, masculine jaw and crest in geldings/stallions.
+              </li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-slate-900">4. Muscling (Type-Dependent):</strong> Heavy, expressive V-muscling in Stock horses; long, smooth, athletic lean muscling in Hunter horses.
+              </li>
+            </ol>
+          </div>
+
+          <!-- Performance Classes Guide -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-9 h-9 rounded-xl bg-[#ffc845] text-[#004c97] flex items-center justify-center font-bold">
+                <i class="fa-solid fa-horse"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#004c97]">Performance Class Judging Criteria</h3>
+                <p class="text-xs text-slate-500">Key rules &amp; penalties for Georgia FFA Performance Classes</p>
+              </div>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-[#004c97]">Western Pleasure:</strong> Judged on horse's functional correctness, cadence, and quality of movement at walk, jog, and lope on a reasonably loose rein. Breaking gait or wrong lead = major fault.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-[#004c97]">Reining:</strong> Scored starting at 70. Evaluates precision in circles, lead changes, spins, rollbacks, backups, and sliding stops. Off-pattern = 0 score.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-[#004c97]">Hunter Under Saddle:</strong> Judged on long, low, ground-covering forward stride at walk, trot, and canter with light contact and bright expression.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <strong class="text-[#004c97]">Western Horsemanship &amp; Trail:</strong> Horsemanship judges the <em>rider's</em> seat, hands, and pattern accuracy. Trail judges the <em>horse's</em> obedience and care over obstacles (gate, bridge, poles).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Horse Mini Placing Drill -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-[#ffc845]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase bg-[#ffc845] text-[#004c97] px-2.5 py-0.5 rounded-full">Interactive Practice</span>
+              <h3 class="text-lg font-extrabold text-[#004c97] mt-1">Mini 4-Horse Halter Placing Drill</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Read the scouting notes for Horses 1–4 and arrange them from <strong>1st Place</strong> down to <strong>4th Place</strong>.</p>
+            </div>
+            <button onclick="resetMiniDrill()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 self-start">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Reset Drill
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-[#004c97] text-sm">Horse #1 (Sorrel Mare)</div>
+              <p class="text-xs text-slate-700 mt-1">Most balanced mare in the class with ideal 45° shoulder, short back, level croup, heavy stifle/gaskin muscling, and tracks straight and true.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-[#004c97] text-sm">Horse #2 (Chestnut Mare)</div>
+              <p class="text-xs text-slate-700 mt-1">Long-backed, steep-shouldered mare that lacks muscling through the forearm and gaskin and toes-out noticeably at the trot.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-[#004c97] text-sm">Horse #3 (Bay Mare)</div>
+              <p class="text-xs text-slate-700 mt-1">Attractive, feminine mare with good muscle volume and clean legs, though slightly steeper in the croup and shorter-strided than #1.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-[#004c97] text-sm">Horse #4 (Black Mare)</div>
+              <p class="text-xs text-slate-700 mt-1">Adequately muscled mare, but noticeably post-legged (too straight in the hocks) and ties in high above the hock compared to #3.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 bg-[#e6f0fa] p-4 rounded-xl">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#004c97]">1st:</label>
+              <select id="mini-p1" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold bg-white">
+                <option value="1">#1</option><option value="2">#2</option><option value="3">#3</option><option value="4">#4</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#004c97]">2nd:</label>
+              <select id="mini-p2" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold bg-white">
+                <option value="1">#1</option><option value="2">#2</option><option value="3" selected>#3</option><option value="4">#4</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#004c97]">3rd:</label>
+              <select id="mini-p3" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold bg-white">
+                <option value="1">#1</option><option value="2">#2</option><option value="3">#3</option><option value="4" selected>#4</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-[#004c97]">4th:</label>
+              <select id="mini-p4" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold bg-white">
+                <option value="1">#1</option><option value="2" selected>#2</option><option value="3">#3</option><option value="4">#4</option>
+              </select>
+            </div>
+            <button onclick="checkMiniDrill()" class="px-4 py-2 rounded-xl bg-[#004c97] hover:bg-[#00356b] text-white text-xs sm:text-sm font-bold shadow">
+              Check Official Placing
+            </button>
+          </div>
+          <div id="mini-drill-feedback" class="hidden mt-3 p-3.5 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 4: EQUINE NUTRITION, DIGESTION & TACK -->
+      <div id="submod-nutrition" class="sub-mod-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Digestive System -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#004c97] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-stomach text-[#ffc845]"></i>
+              <span>Hindgut Fermenter Anatomy</span>
+            </h3>
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <p>Horses are <strong>non-ruminant herbivores (hindgut fermenters)</strong> with a relatively small stomach (~2–4 gallons, only ~8–10% of digestive tract capacity).</p>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <strong class="text-amber-900">Why Horses Cannot Vomit:</strong> A strong one-way muscular valve at the stomach entrance (<em>cardiac sphincter</em>) and sharp entry angle prevent regurgitation—making horses uniquely vulnerable to gastric rupture and <strong>colic</strong>.
+              </div>
+              <div class="p-3 rounded-xl bg-[#e6f0fa] border border-[#004c97]/20">
+                <strong class="text-[#004c97]">Cecum &amp; Colon (60%+ of Tract):</strong> Vast microbial fermentation vats that digest structural fiber (cellulose in hay/pasture) into volatile fatty acids (VFAs) for energy.
+              </div>
+            </div>
+          </div>
+
+          <!-- Feeding Rules & Gestation -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#004c97] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-wheat-awn text-[#ffc845]"></i>
+              <span>Feeding Rules &amp; Reproduction</span>
+            </h3>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <strong>Daily Intake Rule:</strong> Horses consume ~<strong>1.5% to 2.5%</strong> of their body weight in total dry feed daily (e.g., a 1,000 lb horse eats 15–25 lbs/day).
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <strong>Forage First:</strong> At least <strong>1% to 1.5%</strong> of body weight should be good-quality roughage (hay/pasture) to maintain gut motility.
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <strong>Concentrate Limit:</strong> Never feed more than <strong>0.5% of body weight</strong> (approx. 5 lbs for a 1,000 lb horse) of grain in a single meal to prevent hindgut acidosis and laminitis.
+              </li>
+              <li class="p-2.5 rounded-xl bg-[#ffc845]/25 border border-[#ffc845]">
+                <strong>Mare Gestation Length:</strong> Averages <strong>336 to 340 days</strong> (~11 months). Estrous cycle is ~21 days (seasonally polyestrous).
+              </li>
+            </ul>
+          </div>
+
+          <!-- Western vs. English Tack -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base sm:text-lg font-extrabold text-[#004c97] mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-hat-cowboy text-[#ffc845]"></i>
+              <span>Western vs. English Tack</span>
+            </h3>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-[#004c97]">Western Saddle &amp; Bridle Parts</div>
+                <p class="text-slate-600 mt-1">Horn, pommel (swell), seat, cantle, skirt, fender, stirrup, front cinch, rear flank cinch, and latigo strap. Bridle features browband or one-ear headstall, curb bit with shanks, curb strap, and split or romal reins.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-[#004c97]">English Saddle &amp; Bridle Parts</div>
+                <p class="text-slate-600 mt-1">Pommel, twist, seat, cantle, knee roll, flap, billet straps, girth, and stirrup irons. Bridle features crownpiece, browband, throatlatch, cheekpieces, cavesson (noseband), snaffle or Pelham bit, and laced/webbed reins.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRACTICE QUIZZES                                   -->
+    <!-- ========================================================= -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#004c97]">Georgia FFA Horse CDE Practice Quiz Bank</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Filter by CDE topic area. Switching to <strong>Senior (HS)</strong> unlocks additional management &amp; breeding questions.</p>
+          </div>
+
+          <!-- Live Scoreboard -->
+          <div class="flex items-center gap-3 bg-[#e6f0fa] px-4 py-2.5 rounded-xl border border-[#004c97]/20">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-500">Answered</div>
+              <div class="text-base font-extrabold text-[#004c97]" id="quiz-stat-answered">0 / 0</div>
+            </div>
+            <div class="h-8 w-px bg-slate-300"></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-500">Live Accuracy</div>
+              <div class="text-base font-extrabold text-emerald-700" id="quiz-stat-accuracy">0%</div>
+            </div>
+            <button onclick="resetQuizStats()" class="ml-2 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 border border-slate-300">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100" id="quiz-category-filters">
+          <button onclick="setQuizFilter('All')" class="quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white">All Questions</button>
+          <button onclick="setQuizFilter('Breed & Color ID')" class="quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Breed &amp; Color ID</button>
+          <button onclick="setQuizFilter('Anatomy & Soundness')" class="quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Anatomy &amp; Soundness</button>
+          <button onclick="setQuizFilter('Halter & Performance Judging')" class="quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Halter &amp; Performance Judging</button>
+          <button onclick="setQuizFilter('General Knowledge & Senior')" class="quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">General Knowledge / Senior Scenarios</button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="quiz-questions-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: 3D FLIP FLASHCARDS                                 -->
+    <!-- ========================================================= -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#004c97]">3D Interactive Study Flashcards</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Tap or click any card to flip between term and Georgia FFA CDE definition.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="shuffleFlashcards()" class="px-3.5 py-2 rounded-xl bg-[#ffc845] hover:bg-[#e0a81e] text-[#004c97] text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>Shuffle Deck</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Flashcard Filters -->
+        <div class="flex flex-wrap gap-2 mt-4" id="flashcard-filters">
+          <button onclick="filterFlashcards('All')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white">All Cards</button>
+          <button onclick="filterFlashcards('Breeds & Colors')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Breeds &amp; Colors</button>
+          <button onclick="filterFlashcards('Anatomy & Soundness')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Anatomy &amp; Soundness</button>
+          <button onclick="filterFlashcards('Tack & Terminology')" class="fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Tack &amp; Terminology</button>
+        </div>
+      </div>
+
+      <!-- Active Single Card Stage + Controls -->
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
+          <span id="fc-counter">Card 1 of 18</span>
+          <span id="fc-category-badge" class="bg-[#e6f0fa] text-[#004c97] px-2.5 py-0.5 rounded-full">Category</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div onclick="flipCurrentCard()" class="perspective-1000 w-full h-72 sm:h-80 cursor-pointer select-none">
+          <div id="fc-card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+            <!-- Front -->
+            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-[#004c97] flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#004c97] bg-[#ffc845] px-3 py-1 rounded-full mb-4">Term / Concept</span>
+              <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold text-slate-900">Loading...</h3>
+              <p class="text-xs text-slate-400 mt-6 flex items-center gap-1.5">
+                <i class="fa-solid fa-hand-pointer"></i> Tap card to reveal answer
+              </p>
+            </div>
+            <!-- Back -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#004c97] text-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-[#ffc845] flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider bg-[#ffc845] text-[#004c97] px-3 py-1 rounded-full mb-4">Official Definition</span>
+              <p id="fc-back-text" class="text-sm sm:text-lg font-medium leading-relaxed text-white">Loading...</p>
+              <p class="text-xs text-white/70 mt-6 flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate"></i> Tap card to flip back
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="flex-1 py-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 font-bold text-sm text-slate-800 shadow-sm">
+            <i class="fa-solid fa-arrow-left mr-1.5"></i> Previous
+          </button>
+          <button onclick="flipCurrentCard()" class="px-5 py-3 rounded-xl bg-[#ffc845] hover:bg-[#e0a81e] font-extrabold text-sm text-[#004c97] shadow-sm">
+            Flip Card
+          </button>
+          <button onclick="nextFlashcard()" class="flex-1 py-3 rounded-xl bg-[#004c97] hover:bg-[#00356b] font-bold text-sm text-white shadow-sm">
+            Next <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: OFFLINE VIDEO & RANDOMIZED JUDGING RING            -->
+    <!-- ========================================================= -->
+    <section id="tab-judging" class="tab-panel hidden space-y-6">
+      <!-- Simulator Header & Class Selector -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">100% School-Network Safe (No YouTube)</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#004c97] mt-1">Randomized 4-Horse Judging Ring Simulator</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Every round dynamically shuffles horses #1–#4 with randomized traits, multi-angle SVG stage views, and official Oral Reasons critiques.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="sim-class-select" onchange="generateNewJudgingClass()" class="rounded-xl border-2 border-[#004c97] px-3 py-2 text-xs sm:text-sm font-bold text-[#004c97] bg-white">
+              <option value="Stock Type Mares">Class 1: Stock Type Mares (Halter)</option>
+              <option value="Stock Type Geldings">Class 2: Stock Type Geldings (Halter)</option>
+              <option value="Hunter Type Mares">Class 3: Hunter Type Mares (Halter)</option>
+              <option value="Hunter Type Geldings">Class 4: Hunter Type Geldings (Halter)</option>
+              <option value="Western Pleasure">Class 5: Western Pleasure (Performance)</option>
+              <option value="Reining">Class 6: Reining (Performance)</option>
+              <option value="Hunter Under Saddle">Class 7: Hunter Under Saddle (Performance)</option>
+              <option value="Western Horsemanship / Trail">Class 8: Western Horsemanship / Trail</option>
+            </select>
+            <button onclick="generateNewJudgingClass()" class="px-4 py-2 rounded-xl bg-[#ffc845] hover:bg-[#e0a81e] text-[#004c97] text-xs sm:text-sm font-extrabold shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-dice"></i>
+              <span>New Random Class</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Angle Stage View Switcher -->
+        <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-500 uppercase mr-1">Arena Camera Angle:</span>
+          <button onclick="setSimAngle('side')" id="angle-btn-side" class="sim-angle-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white">
+            <i class="fa-solid fa-horse mr-1"></i> Side Conformation Profile
+          </button>
+          <button onclick="setSimAngle('tracking')" id="angle-btn-tracking" class="sim-angle-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i class="fa-solid fa-arrows-left-right mr-1"></i> Front / Rear Tracking View
+          </button>
+          <button onclick="setSimAngle('rail')" id="angle-btn-rail" class="sim-angle-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i class="fa-solid fa-route mr-1"></i> Movement / Gait Rail View
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Horse Dynamic SVG Arena Cards -->
+      <div id="sim-horses-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Judging Card Scratchpad & Official Placing Submission -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Scratchpad -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <h3 class="text-base font-extrabold text-[#004c97] flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-pen-to-square text-[#ffc845]"></i>
+            <span>FFA Judging Card Scratchpad (Notes for Oral Reasons)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mb-3">Jot down top pair, middle pair, bottom pair advantages &amp; grants before submitting your placing.</p>
+          <textarea id="sim-scratchpad" rows="5" placeholder="Example: I placed this class of Stock Type Mares 1-3-4-2. In my top pair, I placed #1 over #3 because she is deeper-hearted, shorter-backed, and tracks truer at the trot..." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:outline-none focus:border-[#004c97]"></textarea>
+        </div>
+
+        <!-- Placing Selector & Oral Reasons Reveal -->
+        <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border-2 border-[#004c97] flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-[#004c97] flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-clipboard-list text-[#ffc845]"></i>
+              <span>Submit Your Official Placing</span>
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">Select your 4-horse order (all 4 horses must be distinct) and compare against the official Hormel-style cut score.</p>
+
+            <div class="grid grid-cols-4 gap-2 mb-4">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                <label class="block text-[11px] font-extrabold text-[#004c97] uppercase mb-1">1st Place</label>
+                <select id="sim-pick-1" class="w-full rounded-lg border border-slate-300 py-1.5 text-center font-extrabold text-sm bg-white">
+                  <option value="1">#1</option><option value="2">#2</option><option value="3">#3</option><option value="4">#4</option>
+                </select>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                <label class="block text-[11px] font-extrabold text-[#004c97] uppercase mb-1">2nd Place</label>
+                <select id="sim-pick-2" class="w-full rounded-lg border border-slate-300 py-1.5 text-center font-extrabold text-sm bg-white">
+                  <option value="1">#1</option><option value="2" selected>#2</option><option value="3">#3</option><option value="4">#4</option>
+                </select>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                <label class="block text-[11px] font-extrabold text-[#004c97] uppercase mb-1">3rd Place</label>
+                <select id="sim-pick-3" class="w-full rounded-lg border border-slate-300 py-1.5 text-center font-extrabold text-sm bg-white">
+                  <option value="1">#1</option><option value="2">#2</option><option value="3" selected>#3</option><option value="4">#4</option>
+                </select>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
+                <label class="block text-[11px] font-extrabold text-[#004c97] uppercase mb-1">4th Place</label>
+                <select id="sim-pick-4" class="w-full rounded-lg border border-slate-300 py-1.5 text-center font-extrabold text-sm bg-white">
+                  <option value="1">#1</option><option value="2">#2</option><option value="3">#3</option><option value="4" selected>#4</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="gradeSimulationClass()" class="w-full py-3 rounded-xl bg-[#004c97] hover:bg-[#00356b] text-white font-extrabold text-sm shadow">
+            Grade My Placing &amp; Generate Oral Reasons Critique
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulation Results & Generated Oral Reasons -->
+      <div id="sim-results-panel" class="hidden bg-white rounded-2xl p-5 shadow-md border-2 border-[#ffc845] space-y-4"></div>
+
+      <!-- Local Chromebook & GitHub Repo Offline MP4 Player -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-[#e6f0fa] text-[#004c97] px-2.5 py-0.5 rounded-full">Offline Classroom Video Player</span>
+            <h3 class="text-lg font-extrabold text-[#004c97] mt-1">Local Chromebook / USB &amp; GitHub Repo MP4 Player</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Load local <code>.mp4</code> / <code>.mov</code> judging videos from a Chromebook/USB drive or select a bundled <code>videos/</code> repo file.</p>
+          </div>
+
+          <!-- Speed Controls -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl self-start">
+            <span class="text-xs font-bold text-slate-600 px-2">Speed:</span>
+            <button onclick="setVideoSpeed(0.5)" class="vid-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700">0.5x</button>
+            <button onclick="setVideoSpeed(1.0)" class="vid-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#004c97] text-white">1.0x</button>
+            <button onclick="setVideoSpeed(1.5)" class="vid-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700">1.5x</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Video Player Viewport -->
+          <div class="lg:col-span-8 space-y-3">
+            <div class="bg-slate-900 rounded-2xl overflow-hidden aspect-video flex items-center justify-center relative border border-slate-300">
+              <video id="offline-video-player" controls class="w-full h-full object-contain bg-black">
+                Your browser does not support HTML5 video playback.
+              </video>
+            </div>
+
+            <!-- File Loader Controls -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <label class="flex-1 cursor-pointer bg-[#004c97] hover:bg-[#00356b] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-folder-open text-[#ffc845]"></i>
+                <span>Open Local .MP4 / .MOV (Chromebook / USB)</span>
+                <input type="file" accept="video/mp4,video/quicktime,video/*" onchange="loadLocalVideoFile(event)" class="hidden" />
+              </label>
+
+              <select id="repo-video-select" onchange="loadRepoVideoPath(this.value)" class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50">
+                <option value="">Or load from GitHub videos/ folder...</option>
+                <option value="videos/stock-mares-halter.mp4">videos/stock-mares-halter.mp4</option>
+                <option value="videos/western-pleasure-class.mp4">videos/western-pleasure-class.mp4</option>
+                <option value="videos/reining-pattern-class.mp4">videos/reining-pattern-class.mp4</option>
+                <option value="videos/hunter-under-saddle.mp4">videos/hunter-under-saddle.mp4</option>
+              </select>
+            </div>
+            <p id="video-status-label" class="text-xs text-slate-500">No video loaded yet. Choose a file from your device or GitHub repo folder.</p>
+          </div>
+
+          <!-- Timestamped Judging Notes -->
+          <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <h4 class="font-extrabold text-sm text-[#004c97] flex items-center gap-1.5 mb-2">
+                <i class="fa-solid fa-stopwatch text-[#ffc845]"></i>
+                <span>Clickable Timestamped Notes</span>
+              </h4>
+              <p class="text-xs text-slate-500 mb-3">Click any timestamp to jump directly to that moment in the video, or add your own timestamp note.</p>
+
+              <div id="video-timestamps-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-200 flex gap-2">
+              <input id="new-timestamp-note" type="text" placeholder="Note at current time..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+              <button onclick="addCurrentTimestampNote()" class="px-3 py-2 rounded-xl bg-[#ffc845] hover:bg-[#e0a81e] text-[#004c97] font-extrabold text-xs shrink-0">
+                + Stamp
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: CDE PREP CHECKLIST                                 -->
+    <!-- ========================================================= -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#004c97]">Georgia FFA Competition Readiness Checklist</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Progress is automatically saved in your browser. Senior (HS) mode adds Oral Reasons milestones.</p>
+          </div>
+          <button onclick="resetChecklist()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 self-start">
+            Reset Progress
+          </button>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-2">
+            <span class="text-[#004c97]">Overall CDE Preparation Progress</span>
+            <span id="checklist-progress-label" class="text-[#004c97]">0 / 0 Completed (0%)</span>
+          </div>
+          <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+            <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-[#004c97] to-[#ffc845] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="checklist-items-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 6: SENIOR HORSE MANAGEMENT & SCENARIOS (HS ONLY)      -->
+    <!-- ========================================================= -->
+    <section id="tab-senior" class="tab-panel hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#004c97] to-[#00356b] text-white rounded-2xl p-5 shadow-md border-b-4 border-[#ffc845]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-[#ffc845] text-[#004c97] px-2.5 py-0.5 rounded-full">Senior Division (HS) Exclusive</span>
+            <h2 class="text-lg sm:text-2xl font-extrabold mt-1">Horse Management &amp; Problem-Solving Scenarios</h2>
+            <p class="text-xs sm:text-sm text-white/85 mt-0.5">Practice Georgia FFA Senior CDE Team Activity &amp; Management calculations across Feed Rations, Herd Health/Vaccination, and Breeding/Pedigree decisions.</p>
+          </div>
+          <button onclick="generateAllSeniorScenarios()" class="px-4 py-2.5 rounded-xl bg-[#ffc845] hover:bg-[#e0a81e] text-[#004c97] text-xs sm:text-sm font-extrabold shadow self-start sm:self-center shrink-0">
+            <i class="fa-solid fa-arrows-rotate mr-1.5"></i> Randomize New Numbers
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="senior-scenarios-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-[#004c97]">
+        <i class="fa-solid fa-horse"></i>
+        <span>Georgia FFA Horse Evaluation CDE Study Hub • National Blue (#004c97) &amp; Corn Gold (#ffc845)</span>
+      </div>
+      <div>100% Offline-Ready &amp; School-Filter Safe</div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // ===========================================================
+    // 1. STATE & PERSISTENCE (localStorage)
+    // ===========================================================
+    const STORAGE_KEY = 'ga_ffa_horse_cde_v1';
+
+    let appState = {
+      division: 'junior', // 'junior' | 'senior'
+      activeTab: 'study',
+      activeSubMod: 'anatomy',
+      selectedPinId: 1,
+      breedFilter: 'All',
+      quizFilter: 'All',
+      quizAnswers: {}, // { questionId: selectedOptionIndex }
+      fcFilter: 'All',
+      fcIndex: 0,
+      fcFlipped: false,
+      fcOrder: [],
+      simClass: 'Stock Type Mares',
+      simAngle: 'side',
+      simHorses: [],
+      simOfficialOrder: [],
+      simCuts: [3, 2, 4],
+      checklistDone: {}, // { itemId: true }
+      videoNotes: [
+        { time: 12, text: 'Horse #1 side profile — note 45° shoulder slope & short back' },
+        { time: 38, text: 'Front/Rear tracking walk & trot comparison' },
+        { time: 75, text: 'Rail lope/canter transition and lead correctness' }
+      ],
+      seniorScenarios: {}
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          division: appState.division,
+          quizAnswers: appState.quizAnswers,
+          checklistDone: appState.checklistDone,
+          videoNotes: appState.videoNotes
+        }));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // Toast Notification Utility (Never uses alert() or confirm())
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-[#004c97] text-white border-[#ffc845]',
+        success: 'bg-emerald-700 text-white border-emerald-300',
+        warning: 'bg-amber-600 text-white border-amber-200'
+      };
+      const icons = {
+        info: 'fa-circle-info',
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ===========================================================
+    // 2. DATA REPOSITORIES
+    // ===========================================================
+
+    // 2A. 10 Interactive Anatomy Landmarks
+    const ANATOMY_LANDMARKS = [
+      {
+        id: 1, name: 'Poll', x: 102, y: 74,
+        region: 'Head & Neck',
+        ideal: 'Clean, well-defined area at the top of the skull between the ears allowing free flexion at the atlanto-occipital joint.',
+        faults: 'Thick, coarse poll restricts head carriage and bridle flexion.'
+      },
+      {
+        id: 2, name: 'Shoulder Slope', x: 168, y: 168,
+        region: 'Forequarter',
+        ideal: 'Long, muscular shoulder angled at approximately 45°–50°. Absorbs shock and allows long, free front-leg extension.',
+        faults: 'Steep (upright) shoulder causes short, choppy stride and increased concussion on front limbs.'
+      },
+      {
+        id: 3, name: 'Withers', x: 196, y: 125,
+        region: 'Topline',
+        ideal: 'Prominent, well-defined ridge formed by dorsal thoracic vertebrae; anchors the saddle securely without rolling.',
+        faults: 'Low, flat ("mutton") withers cause saddles to slip forward or roll sideways.'
+      },
+      {
+        id: 4, name: 'Loin (Coupling)', x: 332, y: 127,
+        region: 'Topline',
+        ideal: 'Short, wide, and heavily muscled bridge between the last rib and croup that transfers power from the hindquarters forward.',
+        faults: 'Long, weak, or "roach-backed" loin reduces athletic drive and weight-carrying strength.'
+      },
+      {
+        id: 5, name: 'Croup', x: 416, y: 132,
+        region: 'Hindquarter',
+        ideal: 'Long, gently sloped, and muscular from point of hip to point of buttock for maximum hindquarter propulsion.',
+        faults: 'Steep ("goose-rumped") or overly flat croup alters hind leg leverage and tracking.'
+      },
+      {
+        id: 6, name: 'Stifle', x: 418, y: 222,
+        region: 'Hindquarter',
+        ideal: 'Thick, bulging musculature (widest part of the horse when viewed from behind); true anatomical equivalent of the human knee.',
+        faults: 'Narrow, flat stifle indicates poor hindquarter muscling and weak stopping/driving power.'
+      },
+      {
+        id: 7, name: 'Hock', x: 458, y: 272,
+        region: 'Hind Leg',
+        ideal: 'Clean, flat, wide, and well-defined tarsal joint set squarely beneath the point of the buttock.',
+        faults: 'Sickle-hocked (too much angle), post-legged (too straight), cow-hocked (hocks turn in), or bog/bone spavin.'
+      },
+      {
+        id: 8, name: 'Cannon Bone', x: 195, y: 298,
+        region: 'Lower Leg',
+        ideal: 'Short, flat, dense bone with clean, well-defined flexor tendons behind it; shorter cannon = more efficient stride.',
+        faults: 'Long, round ("tied-in") cannon increases tendon strain and splints.'
+      },
+      {
+        id: 9, name: 'Pastern', x: 196, y: 336,
+        region: 'Lower Leg',
+        ideal: 'Medium length matching the 45°–50° angle of the shoulder and hoof wall to act as a shock absorber.',
+        faults: 'Too steep/short causes jarring concussion; too long/sloping ("coon-footed") strains suspensory ligaments.'
+      },
+      {
+        id: 10, name: 'Hoof', x: 198, y: 356,
+        region: 'Foot',
+        ideal: 'Tough, symmetrical hoof wall matching pastern angle, wide open heels, and healthy concave sole/frog ("No foot, no horse").',
+        faults: 'Contracted heels, flat soles, quarter cracks, or laminitis rings.'
+      }
+    ];
+
+    // 2B. Breeds Directory
+    const BREEDS_DATA = [
+      {
+        name: 'American Quarter Horse',
+        group: 'Stock',
+        origin: 'United States',
+        height: '14.2 – 16.0 hh',
+        traits: 'Compact, heavily muscled hindquarters, short back, refined head with small "fox" ears, calm disposition.',
+        uses: 'Western Pleasure, Reining, Cutting, Barrel Racing, Ranch Riding, Halter.'
+      },
+      {
+        name: 'American Paint Horse',
+        group: 'Stock',
+        origin: 'United States',
+        height: '14.2 – 16.0 hh',
+        traits: 'Stock-horse conformation combined with white & dark coat patterns: Overo, Tobiano, and Tovero.',
+        uses: 'Western Pleasure, Reining, Trail, Ranch classes, Halter.'
+      },
+      {
+        name: 'Appaloosa',
+        group: 'Stock',
+        origin: 'Pacific Northwest (Nez Perce)',
+        height: '14.2 – 16.0 hh',
+        traits: 'Spotted coat patterns (blanket, leopard), mottled skin around muzzle/eyes, white sclera around eye, striped hooves.',
+        uses: 'Western & English performance, Trail, Cattle work, Endurance.'
+      },
+      {
+        name: 'Thoroughbred',
+        group: 'Light',
+        origin: 'England',
+        height: '15.2 – 17.0 hh',
+        traits: 'Tall, lean, athletic build with long sloping shoulder, deep chest, and long, ground-covering stride.',
+        uses: 'Racing, Hunter Under Saddle, Show Jumping, Eventing, Dressage.'
+      },
+      {
+        name: 'Arabian',
+        group: 'Light',
+        origin: 'Arabian Peninsula',
+        height: '14.1 – 15.1 hh',
+        traits: 'Dished facial profile, large dark eyes, arched neck, high tail carriage, one fewer lumbar vertebra (17 ribs, 5 lumbar, 16 tail).',
+        uses: 'Endurance riding, Native Costume, Western/English Pleasure, Sport Horse.'
+      },
+      {
+        name: 'Morgan',
+        group: 'Light',
+        origin: 'United States (Justin Morgan)',
+        height: '14.1 – 15.2 hh',
+        traits: 'Versatile, compact, expressive upright neck, bold trot, strong bone and stamina.',
+        uses: 'Saddle Seat, Hunter, Western, Driving, Dressage.'
+      },
+      {
+        name: 'Tennessee Walking Horse',
+        group: 'Light',
+        origin: 'Tennessee, USA',
+        height: '14.3 – 17.0 hh',
+        traits: 'Famous for smooth, four-beat running walk with distinct head nod and overstride.',
+        uses: 'Plantation Pleasure, Trail riding, Gaited show classes.'
+      },
+      {
+        name: 'American Saddlebred',
+        group: 'Light',
+        origin: 'Kentucky, USA',
+        height: '15.0 – 17.0 hh',
+        traits: 'High-headed, animated, high-stepping action; shown 3-gaited or 5-gaited (adds slow gait and rack).',
+        uses: 'Saddle Seat equitation, Five-Gaited, Fine Harness.'
+      },
+      {
+        name: 'Clydesdale / Percheron / Belgian',
+        group: 'DraftPony',
+        origin: 'Scotland / France / Belgium',
+        height: '16.2 – 18.2+ hh',
+        traits: 'Massive heavy-boned draft horses (1,800–2,200+ lbs). Clydesdales have prominent white leg feathering; Percherons are typically black/grey; Belgians are chestnut/sorrel with flaxen mane/tail.',
+        uses: 'Heavy hitch/driving, farm draft work, exhibition.'
+      },
+      {
+        name: 'Shetland & Welsh Pony',
+        group: 'DraftPony',
+        origin: 'Scotland / Wales',
+        height: 'Under 14.2 hh (Shetland ≤ 11.2 hh)',
+        traits: 'Hardy, intelligent ponies. Welsh Ponies resemble miniature Arabians/Thoroughbreds with great athletic ability.',
+        uses: 'Youth Hunter/Jumper, Driving, Leadline, Beginner mounts.'
+      }
+    ];
+
+    // 2C. Coat Colors
+    const COAT_COLORS = [
+      { name: 'Bay', desc: 'Reddish-brown to dark mahogany body with BLACK points (mane, tail, lower legs, ear tips).' },
+      { name: 'Chestnut / Sorrel', desc: 'Reddish/copper body with matching red, blonde, or flaxen mane/tail. Never has black points.' },
+      { name: 'Black', desc: 'True jet-black body coat, mane, tail, and legs with no brown hairs on muzzle or flanks.' },
+      { name: 'Brown (Seal Brown)', desc: 'Nearly black body with distinct tan/light brown hairs around muzzle, eyes, and flanks.' },
+      { name: 'Buckskin', desc: 'Yellowish/tan body with BLACK points (mane, tail, lower legs). Caused by cream dilution on bay.' },
+      { name: 'Dun', desc: 'Tan/mouse-grey body with black points PLUS primitive markings (dorsal stripe, shoulder bar, leg barring).' },
+      { name: 'Palomino', desc: 'Golden-yellow body coat with a pure white or ivory mane and tail.' },
+      { name: 'Grey', desc: 'Born dark (bay/black/chestnut) and progressively turns white/flea-bitten with age over dark skin.' },
+      { name: 'Roan (Blue / Red)', desc: 'Even mixture of white hairs interspersed throughout a solid base coat; head and lower legs stay darker.' },
+      { name: 'Pinto (Tobiano vs. Overo)', desc: 'Tobiano: white crosses back, dark head, white legs. Overo: white rarely crosses back, bald face, dark legs.' }
+    ];
+
+    // 2D. Quiz Question Bank (24 Questions: 18 Core + 6 Senior HS)
+    const QUIZ_BANK = [
+      {
+        id: 'q1', division: 'junior', category: 'Breed & Color ID',
+        q: 'Which coat color is defined by a reddish-brown body paired with black points (mane, tail, and lower legs)?',
+        options: ['Chestnut', 'Bay', 'Sorrel', 'Palomino'],
+        answer: 1,
+        explanation: 'A Bay horse always has a reddish-brown body with black points (mane, tail, ear rims, and lower legs). Chestnuts and sorrels never have black points.'
+      },
+      {
+        id: 'q2', division: 'junior', category: 'Breed & Color ID',
+        q: 'How do you distinguish a Dun horse from a Buckskin horse?',
+        options: ['Duns always have a white mane and tail', 'Duns possess primitive markings such as a dorsal stripe down the back', 'Buckskins are only found in draft breeds', 'Duns have pink skin and blue eyes'],
+        answer: 1,
+        explanation: 'While both can have tan bodies and black points, Dun horses always exhibit primitive markings—most notably a dark dorsal stripe down the spine.'
+      },
+      {
+        id: 'q3', division: 'junior', category: 'Breed & Color ID',
+        q: 'Which white facial marking is a broad stripe covering the width of the nasal bone down to the muzzle without extending around the eyes?',
+        options: ['Star', 'Snip', 'Blaze', 'Bald Face'],
+        answer: 2,
+        explanation: 'A Blaze is a wide white stripe down the bridge of the nose. If it extends out and around the eyes, it is called a Bald Face.'
+      },
+      {
+        id: 'q4', division: 'junior', category: 'Breed & Color ID',
+        q: 'Which breed is famous for having a dished profile, high tail carriage, and one fewer lumbar vertebra than most other breeds?',
+        options: ['Thoroughbred', 'Arabian', 'American Quarter Horse', 'Clydesdale'],
+        answer: 1,
+        explanation: 'Arabians typically have 17 ribs, 5 lumbar vertebrae, and 16 tail vertebrae (17-5-16) compared to 18-6-18 in most other breeds.'
+      },
+      {
+        id: 'q5', division: 'junior', category: 'Breed & Color ID',
+        q: 'Which Pinto pattern typically features white crossing over the topline/back, four white legs, and a solid-colored head?',
+        options: ['Frame Overo', 'Tobiano', 'Appaloosa Blanket', 'Sabino'],
+        answer: 1,
+        explanation: 'Tobiano horses usually have white crossing the back between the withers and tail, white legs below the knees/hocks, and a dark head.'
+      },
+      {
+        id: 'q6', division: 'junior', category: 'Breed & Color ID',
+        q: 'What are the three hallmark characteristics of the Appaloosa breed?',
+        options: ['Feathered legs, roman nose, and flaxen mane', 'Mottled skin, white sclera around the eye, and vertically striped hooves', 'Running walk, arched neck, and docked tail', 'Dorsal stripe, shoulder bar, and cobweb forehead'],
+        answer: 1,
+        explanation: 'Appaloosas are identified by mottled (parti-colored) skin around the muzzle/eyes, visible white sclera encircling the eye, and vertically striped hooves.'
+      },
+      {
+        id: 'q7', division: 'junior', category: 'Anatomy & Soundness',
+        q: 'Which of the following conditions is classified as a BLEMISH rather than an unsoundness?',
+        options: ['Navicular disease', 'Founder (Laminitis)', 'Capped hock', 'Bowed tendon'],
+        answer: 2,
+        explanation: 'A capped hock is a fluid swelling at the point of the hock that mars appearance (blemish) but rarely impairs serviceability. Navicular, founder, and bowed tendons are severe unsoundnesses.'
+      },
+      {
+        id: 'q8', division: 'junior', category: 'Anatomy & Soundness',
+        q: 'What is the ideal angle of a horse’s shoulder and pastern to optimize stride length and shock absorption?',
+        options: ['25° to 30°', '45° to 50°', '65° to 75°', '85° to 90°'],
+        answer: 1,
+        explanation: 'A 45°–50° slope to the shoulder and matching pastern angle provides maximum shock absorption and allows a long, free-flowing stride.'
+      },
+      {
+        id: 'q9', division: 'junior', category: 'Anatomy & Soundness',
+        q: 'Where is a "Bone Spavin" located on the horse?',
+        options: ['The front of the knee (carpus)', 'The lower inside (medial) aspect of the hock joint', 'Between the ears at the poll', 'Behind the front cannon bone'],
+        answer: 1,
+        explanation: 'Bone spavin (jack spavin) is a bony enlargement on the lower medial side of the hock joint that causes painful hock flexion.'
+      },
+      {
+        id: 'q10', division: 'junior', category: 'Anatomy & Soundness',
+        q: 'When viewing a horse from the rear, which hind-leg conformation fault describes hocks that turn inward toward each other with toes pointing outward?',
+        options: ['Bow-legged', 'Cow-hocked', 'Sickle-hocked', 'Post-legged'],
+        answer: 1,
+        explanation: 'Cow-hocked horses have hocks set close together pointing inward and hind feet splayed outward when viewed from behind.'
+      },
+      {
+        id: 'q11', division: 'junior', category: 'Anatomy & Soundness',
+        q: 'Which anatomical structure in the horse’s hindquarter corresponds to the human knee?',
+        options: ['Hock', 'Fetlock', 'Stifle', 'Gaskin'],
+        answer: 2,
+        explanation: 'The stifle joint (containing the patella/kneecap) is the true anatomical equivalent of the human knee, while the hock corresponds to the human ankle/heel.'
+      },
+      {
+        id: 'q12', division: 'junior', category: 'Halter & Performance Judging',
+        q: 'What is the #1 most important evaluation priority when judging a Halter class?',
+        options: ['Coat shine and silver on the halter', 'Overall balance and structural symmetry', 'Handler’s cowboy hat color', 'Tail thickness'],
+        answer: 1,
+        explanation: 'Balance (proportional equal thirds, short back, long underline, and smooth blending of parts) is always the foundation of halter evaluation.'
+      },
+      {
+        id: 'q13', division: 'junior', category: 'Halter & Performance Judging',
+        q: 'In a Western Pleasure class, what is the primary focus of the judge?',
+        options: ['How fast the horse can gallop', 'The horse’s functional correctness, cadence, and quality of movement at walk, jog, and lope on a reasonably loose rein', 'The rider’s boot style', 'The number of spins completed'],
+        answer: 1,
+        explanation: 'Western Pleasure evaluates the horse as a pleasant, smooth, well-mannered mount moving with natural cadence and self-carriage on a light rein.'
+      },
+      {
+        id: 'q14', division: 'junior', category: 'Halter & Performance Judging',
+        q: 'In Reining, what score does every horse start with before maneuvers are credited or penalized?',
+        options: ['50', '70', '85', '100'],
+        answer: 1,
+        explanation: 'Every reining run begins at a baseline score of 70, with maneuvers scored from -1½ to +1½ and penalty points deducted for infractions.'
+      },
+      {
+        id: 'q15', division: 'junior', category: 'Halter & Performance Judging',
+        q: 'What is the fundamental difference between Western Horsemanship and Western Pleasure?',
+        options: ['Horsemanship judges the rider’s seat, hands, and pattern execution, whereas Western Pleasure judges the horse', 'Horsemanship uses English saddles', 'Western Pleasure requires jumping fences', 'There is no difference'],
+        answer: 0,
+        explanation: 'Western Horsemanship is an equitation class judging the rider’s body position, aids, and precision through a pattern and rail work.'
+      },
+      {
+        id: 'q16', division: 'junior', category: 'General Knowledge & Senior',
+        q: 'Why are horses unable to vomit when experiencing digestive upset?',
+        options: ['They do not have a stomach', 'A strong one-way muscular valve (cardiac sphincter) and sharp angle at the stomach entrance prevent regurgitation', 'Their esophagus is made of bone', 'They digest food entirely in their mouth'],
+        answer: 1,
+        explanation: 'The powerful cardiac sphincter muscle and oblique entry angle of the esophagus lock shut against upward pressure, making horses prone to colic.'
+      },
+      {
+        id: 'q17', division: 'junior', category: 'General Knowledge & Senior',
+        q: 'What is the average gestation length of a pregnant mare?',
+        options: ['283 days', '310 days', '336 to 340 days', '365 days'],
+        answer: 2,
+        explanation: 'A mare’s gestation period averages 336–340 days (roughly 11 months).'
+      },
+      {
+        id: 'q18', division: 'junior', category: 'General Knowledge & Senior',
+        q: 'Which part of the horse’s digestive tract serves as the primary microbial fermentation vat for digesting hay and pasture fiber?',
+        options: ['Stomach', 'Duodenum', 'Cecum and Large Colon', 'Esophagus'],
+        answer: 2,
+        explanation: 'Horses are hindgut fermenters; microbes in the cecum and large colon break down structural cellulose into volatile fatty acids.'
+      },
+      // Senior HS Exclusive Questions
+      {
+        id: 'q19', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] What is the maximum amount of grain concentrate that should be fed to a 1,000 lb horse in a SINGLE meal to avoid hindgut acidosis and founder?',
+        options: ['1.0 lb', '5.0 lbs (0.5% of body weight)', '12.0 lbs', '20.0 lbs'],
+        answer: 1,
+        explanation: 'Never exceed 0.5% of body weight (~5 lbs for a 1,000 lb horse) of starch/grain per feeding so starch does not overflow undigested into the cecum.'
+      },
+      {
+        id: 'q20', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] Which viral equine disease is transmitted by mosquitoes, causes neurologic signs (ataxia/stumbling), and is required in core Georgia vaccination programs?',
+        options: ['Strangles', 'Eastern/Western Equine Encephalomyelitis (EEE/WEE) & West Nile Virus', 'Equine Infectious Anemia (Coggins)', 'Ringworm'],
+        answer: 1,
+        explanation: 'EEE, WEE, and West Nile Virus are mosquito-borne encephalitides prevalent in the Southeast (including Georgia) and require annual core vaccination.'
+      },
+      {
+        id: 'q21', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] What diagnostic test is legally required for interstate travel and entry into Georgia FFA horse shows to screen for Equine Infectious Anemia (EIA)?',
+        options: ['California Mastitis Test', 'Coggins Test (AGID or ELISA)', 'Fecal Egg Count', 'Brucellosis Card Test'],
+        answer: 1,
+        explanation: 'A negative Coggins test within 12 months is mandatory for equine transport, sales, and exhibitions to control Equine Infectious Anemia.'
+      },
+      {
+        id: 'q22', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] In equine coat color genetics, breeding two heterozygous Palomino horses (ee Aa Cr/n × ee Aa Cr/n) produces what expected offspring color ratio?',
+        options: ['100% Palomino', '25% Chestnut, 50% Palomino, 25% Cremello', '50% Bay, 50% Black', '75% Buckskin, 25% Dun'],
+        answer: 1,
+        explanation: 'The Cream (Cr) gene exhibits incomplete dominance: Cr/n produces Palomino (50%), n/n produces Chestnut (25%), and Cr/Cr produces double-dilute Cremello (25%).'
+      },
+      {
+        id: 'q23', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] What does a negative Hormel cut score of "4 - 2 - 3" with a class placing of "1 - 3 - 4 - 2" award a contestant who placed the class "1 - 4 - 3 - 2"?',
+        options: ['50 points', '48 points', '45 points', '40 points'],
+        answer: 1,
+        explanation: 'Official order is 1-3-4-2 with cuts 4 (top), 2 (middle), 3 (bottom). Contestant switched the middle pair (4 over 3), losing only the middle cut of 2 points: 50 - 2 = 48.'
+      },
+      {
+        id: 'q24', division: 'senior', category: 'General Knowledge & Senior',
+        q: '[Senior HS] Which internal parasite poses the greatest risk of colic and arterial damage (verminous arteritis) in horses if left uncontrolled?',
+        options: ['Strongylus vulgaris (Large Strongyle / Bloodworm)', 'Gastrophilus (Bot fly larvae)', 'Oxyuris equi (Pinworm)', 'Habronema'],
+        answer: 0,
+        explanation: 'Large strongyles (Strongylus vulgaris) migrate through the cranial mesenteric artery, causing thrombosis and severe thromboembolic colic.'
+      }
+    ];
+
+    // 2E. 3D Flashcards Deck
+    const FLASHCARDS_DATA = [
+      { category: 'Breeds & Colors', front: 'Bay Coat Color', back: 'Reddish-brown body with black points (mane, tail, ear tips, and lower legs).' },
+      { category: 'Breeds & Colors', front: 'Chestnut vs. Sorrel', back: 'Reddish/copper body with matching or flaxen mane/tail; NEVER has black points.' },
+      { category: 'Breeds & Colors', front: 'Dun vs. Buckskin', back: 'Both have tan coats & black points, but Duns ALWAYS have primitive markings (dorsal stripe).' },
+      { category: 'Breeds & Colors', front: 'Tobiano Pattern', back: 'Pinto pattern where white crosses the back, legs are white, and the head is usually solid dark.' },
+      { category: 'Breeds & Colors', front: 'Bald Face', back: 'Very wide white blaze extending around the eyes and nostrils; often associated with blue eyes.' },
+      { category: 'Breeds & Colors', front: 'Coronet vs. Sock vs. Stocking', back: 'Coronet = band at hoof top; Sock = halfway up cannon/fetlock; Stocking = up to knee or hock.' },
+      { category: 'Anatomy & Soundness', front: 'Navicular Disease', back: 'Unsoundness: degeneration of the navicular bone/bursa in front heels causing short, choppy strides.' },
+      { category: 'Anatomy & Soundness', front: 'Founder (Laminitis)', back: 'Unsoundness: inflammation of hoof laminae causing rotation of the coffin bone.' },
+      { category: 'Anatomy & Soundness', front: 'Splints', back: 'Blemish: bony calcification between cannon and splint bone, usually on medial front leg.' },
+      { category: 'Anatomy & Soundness', front: 'Capped Hock', back: 'Blemish: fluid-filled swelling on the point of the hock from kicking/trauma; rarely causes lameness.' },
+      { category: 'Anatomy & Soundness', front: 'Windpuffs (Windgalls)', back: 'Blemish: soft fluid distension of the joint capsule/tendon sheath just above the fetlock.' },
+      { category: 'Anatomy & Soundness', front: 'Sickle-Hocked vs. Post-Legged', back: 'Sickle-hocked = excessive angle in hock (legs tucked under); Post-legged = hocks too straight.' },
+      { category: 'Tack & Terminology', front: 'Hindgut Fermenter', back: 'Horses digest cellulose fiber via microbes in the cecum and large colon rather than a 4-chambered stomach.' },
+      { category: 'Tack & Terminology', front: 'Mare Gestation Length', back: '336 to 340 days (approximately 11 months).' },
+      { category: 'Tack & Terminology', front: 'Hand (Unit of Height)', back: '1 hand = 4 inches. Measured from the ground to the highest point of the withers (e.g., 15.2 hh = 62 inches).' },
+      { category: 'Tack & Terminology', front: 'Latigo Strap', back: 'Long leather strap used to fasten the front cinch on a Western saddle.' },
+      { category: 'Tack & Terminology', front: 'Cavesson', back: 'The noseband portion of an English bridle.' },
+      { category: 'Tack & Terminology', front: 'Coggins Test', back: 'Blood test screening for Equine Infectious Anemia (EIA), required for interstate travel and horse shows.' }
+    ];
+
+    // 2F. 8 Georgia FFA Judging Simulator Class Templates
+    const JUDGING_CLASS_TEMPLATES = {
+      'Stock Type Mares': {
+        type: 'Halter',
+        disciplineDesc: 'Stock Type Halter Mares — Evaluated on balance, structural correctness, breed/feminine character, and V-muscling.',
+        archetypes: [
+          {
+            rank: 1, title: 'Sorrel Mare', coat: '#a0522d', points: '#8b4513', marking: 'Star & Strip',
+            sideNote: 'Ideal 45° shoulder, short strong back, deep heart girth, level croup, explosive stifle & gaskin muscle.',
+            trackNote: 'Tracks straight and true at walk and trot with clean, flat hocks set squarely beneath buttocks.',
+            railNote: 'Moves out freely with long, balanced, athletic ground-covering trot.',
+            strength: 'most balanced, heaviest-muscled, and structurally soundest mare in the class',
+            grant: 'slightly cleaner throatlatch on #2'
+          },
+          {
+            rank: 2, title: 'Bay Mare', coat: '#7c3f1d', points: '#1e1b18', marking: 'Star',
+            sideNote: 'Attractive, feminine head & clean throatlatch, good muscling through forearm and hip, slightly steeper croup.',
+            trackNote: 'Clean-legged and tracks straight behind, though slightly narrower through the chest floor than #1.',
+            railNote: 'Alert, stylish expression at the trot, slightly shorter-strided than top mare.',
+            strength: 'more feminine breed character, cleaner neck, and straighter hind legs than #3',
+            grant: 'greater overall thickness through the stifle on #3'
+          },
+          {
+            rank: 3, title: 'Buckskin Mare', coat: '#c69c53', points: '#1e1b18', marking: 'Snip & 2 Socks',
+            sideNote: 'Thick-made mare with ample hip volume, but noticeably longer in the back and slightly post-legged in hocks.',
+            trackNote: 'Stands wide behind, shows slight stiffness in hock flexion when trotting away.',
+            railNote: 'Adequate stride length, lacks the fluid hock action of the top pair.',
+            strength: 'more muscular volume, deeper ribcage, and straighter front tracking than #4',
+            grant: 'slightly more refined head on #4'
+          },
+          {
+            rank: 4, title: 'Chestnut Mare', coat: '#b55233', points: '#d28e64', marking: 'Blaze & Stocking',
+            sideNote: 'Steep shoulder, high tie-in above the hock, light-muscled through forearm/gaskin, and weak in the loin.',
+            trackNote: 'Toes-out noticeably on the left front and wings inward at the trot.',
+            railNote: 'Short, choppy stride due to upright shoulder angle.',
+            strength: 'placed 4th due to structural deviations and light muscling',
+            grant: 'pleasant disposition in the lineup'
+          }
+        ]
+      },
+      'Stock Type Geldings': {
+        type: 'Halter',
+        disciplineDesc: 'Stock Type Halter Geldings — Evaluated on masculine balance, heavy muscling, structural soundness, and travel.',
+        archetypes: [
+          {
+            rank: 1, title: 'Red Dun Gelding', coat: '#c87d4b', points: '#8b3a1e', marking: 'Dorsal Stripe & Star',
+            sideNote: 'Text-book equal thirds, bold masculine jaw, deep barrel, massive stifle/gaskin, and clean 45° pasterns.',
+            trackNote: 'Columns of bone drop straight from chest and hip; tracks dead straight.',
+            railNote: 'Powerful, rhythmic, ground-covering trot with natural reach.',
+            strength: 'most balanced, heaviest-muscled, and soundest-tracking gelding',
+            grant: 'slightly longer neck on #2'
+          },
+          {
+            rank: 2, title: 'Black Gelding', coat: '#262626', points: '#111111', marking: 'Star & Left Hind Sock',
+            sideNote: 'Stylish, long-necked gelding with strong topline and clean hocks, slightly lighter through the gaskin than #1.',
+            trackNote: 'Tracks true front and rear with clean joint definition.',
+            railNote: 'Free-moving, confident stride in hand.',
+            strength: 'more balanced in his thirds, stronger-backed, and truer-tracking than #3',
+            grant: 'heavier bone substance on #3'
+          },
+          {
+            rank: 3, title: 'Palomino Gelding', coat: '#e5b95c', points: '#f8fafc', marking: 'Blaze',
+            sideNote: 'Heavy-boned, deep-bodied gelding, but slightly coarse in the throatlatch and mildly cow-hocked behind.',
+            trackNote: 'Hocks turn slightly inward when viewed from the rear.',
+            railNote: 'Willing mover, though carries weight slightly on the forehand.',
+            strength: 'greater overall muscle mass and depth of flank than #4',
+            grant: 'cleaner throatlatch on #4'
+          },
+          {
+            rank: 4, title: 'Blue Roan Gelding', coat: '#5b6777', points: '#1e293b', marking: 'No Markings',
+            sideNote: 'Long-backed, steep-shouldered gelding lacking lower-leg muscle and noticeably sickle-hocked.',
+            trackNote: 'Hocks set too far underneath body; paddles slightly in front.',
+            railNote: 'Short, jarring stride at the trot.',
+            strength: 'placed 4th lacking balance, muscling, and hock correctness',
+            grant: 'attractive roan color'
+          }
+        ]
+      },
+      'Hunter Type Mares': {
+        type: 'Halter',
+        disciplineDesc: 'Hunter Type Mares — Evaluated on athletic scope, long sloping shoulder, clean legs, smooth lean muscle, and sweeping stride.',
+        archetypes: [
+          {
+            rank: 1, title: 'Dark Bay Mare', coat: '#4a2511', points: '#111111', marking: 'Star & Strip',
+            sideNote: 'Long, refined neck tie-in, high prominent withers, 45° sloping shoulder, long smooth hip, and clean flat bone.',
+            trackNote: 'Dead-straight front and hind columns; effortless, straight tracking.',
+            railNote: 'Long, low, sweeping daisy-cutter trot with suspension.',
+            strength: 'most athletic, best-balanced, and longest-strided hunter mare',
+            grant: 'slightly more feminine head on #2'
+          },
+          {
+            rank: 2, title: 'Grey Mare', coat: '#94a3b8', points: '#64748b', marking: 'Dapple Grey',
+            sideNote: 'Very refined, balanced mare with smooth muscling and clean joints, slightly shorter in the croup than #1.',
+            trackNote: 'Tracks straight and clean with supple fetlock flexion.',
+            railNote: 'Light, rhythmic trot with good reach.',
+            strength: 'longer-necked, more sloping-shouldered, and smoother-moving than #3',
+            grant: 'slightly deeper barrel on #3'
+          },
+          {
+            rank: 3, title: 'Chestnut Mare', coat: '#a84323', points: '#c25934', marking: 'Blaze & 2 Stockings',
+            sideNote: 'Deep-hearted mare, but carries a shorter, thicker neck and slightly upright shoulder.',
+            trackNote: 'Clean limbs, though slightly narrow through the chest floor.',
+            railNote: 'Moderate knee action, lacks the sweeping extension of the top pair.',
+            strength: 'straighter front legs and stronger loin coupling than #4',
+            grant: 'more ground-covering walk on #4'
+          },
+          {
+            rank: 4, title: 'Bay Mare', coat: '#78350f', points: '#18181b', marking: 'Snip',
+            sideNote: 'Long-backed, weak-loined mare with steep pasterns and a capped left hock.',
+            trackNote: 'Toes-in on the right front leg and travels wide behind.',
+            railNote: 'Choppy, uneven trot rhythm.',
+            strength: 'placed 4th due to weak topline and structural deviations',
+            grant: 'willing attitude in hand'
+          }
+        ]
+      },
+      'Hunter Type Geldings': {
+        type: 'Halter',
+        disciplineDesc: 'Hunter Type Geldings — Evaluated on athletic balance, long sloping shoulder, clean joints, and ground-covering movement.',
+        archetypes: [
+          {
+            rank: 1, title: 'Seal Brown Gelding', coat: '#3b2314', points: '#111111', marking: 'Star',
+            sideNote: 'Commanding athletic presence, long well-set neck, prominent withers, 45° shoulder, and clean dense cannon bones.',
+            trackNote: 'Tracks completely true front and rear with elastic joint flexion.',
+            railNote: 'Effortless, floating, ground-covering trot.',
+            strength: 'most athletic, structurally correct, and fluid-moving hunter gelding',
+            grant: 'slightly more refined muzzle on #2'
+          },
+          {
+            rank: 2, title: 'Chestnut Gelding', coat: '#9a3412', points: '#b45309', marking: 'Strip & Snip',
+            sideNote: 'Well-balanced, long-hipped gelding with clean hocks, slightly thicker through the throatlatch than #1.',
+            trackNote: 'Straight tracking at walk and trot.',
+            railNote: 'Long, low stride with steady rhythm.',
+            strength: 'more sloping in the shoulder, stronger-loined, and truer-tracking than #3',
+            grant: 'greater height at the withers on #3'
+          },
+          {
+            rank: 3, title: 'Bay Gelding', coat: '#7c2d12', points: '#18181b', marking: 'Coronet Hind',
+            sideNote: 'Tall gelding, but slightly long in the back and steeper in the pasterns than the top pair.',
+            trackNote: 'Mildly base-narrow in front.',
+            railNote: 'Carries head slightly high at the trot, limiting reach.',
+            strength: 'cleaner-hocked and better-balanced than #4',
+            grant: 'deep heart girth on #4'
+          },
+          {
+            rank: 4, title: 'Grey Gelding', coat: '#cbd5e1', points: '#475569', marking: 'Flea-Bitten Grey',
+            sideNote: 'Upright shoulder, low flat withers, and post-legged behind.',
+            trackNote: 'Wings outward with left front and moves stiffly behind.',
+            railNote: 'Short, pounding stride at the trot.',
+            strength: 'placed 4th due to steep angles and front-leg deviation',
+            grant: 'calm demeanor'
+          }
+        ]
+      },
+      'Western Pleasure': {
+        type: 'Performance',
+        disciplineDesc: 'Western Pleasure — Judged on functional correctness, cadence, consistency, and quality of walk, jog, and lope on a loose rein.',
+        archetypes: [
+          {
+            rank: 1, title: 'Sorrel Gelding', coat: '#9a3412', points: '#7c2d12', marking: 'Blaze',
+            sideNote: 'Level topline, relaxed poll carriage, soft expression, and draped rein with light mouth.',
+            trackNote: 'Straight, true tracking with deep hock engagement under body.',
+            railNote: 'Cadenced 4-beat walk, soft 2-beat jog, and slow, rhythmic 3-beat lope on both leads.',
+            strength: 'most consistent, softest-moving, and most self-carried pleasure horse',
+            grant: 'slightly more expressive jog on #2'
+          },
+          {
+            rank: 2, title: 'Bay Mare', coat: '#78350f', points: '#111111', marking: 'Star',
+            sideNote: 'Pleasant expression and level neck carriage, minor hesitation in the downward lope-to-jog transition.',
+            trackNote: 'Tracks straight and remains quiet in the bridle.',
+            railNote: 'Clean, rhythmic jog and true 3-beat lope on both directions.',
+            strength: 'smoother transitions, softer poll flexion, and truer lope cadence than #3',
+            grant: 'very flat-kneed walk on #3'
+          },
+          {
+            rank: 3, title: 'Palomino Mare', coat: '#eab308', points: '#f8fafc', marking: 'Strip',
+            sideNote: 'Over-flexed (behind the vertical) at the lope and carries weight slightly on the forehand.',
+            trackNote: 'Swishes tail mildly during reverse.',
+            railNote: 'Good walk and jog, but becomes four-beated (loses suspension) at the left-lead lope.',
+            strength: 'maintained correct leads throughout the class unlike #4',
+            grant: 'relaxed back-up in the lineup on #4'
+          },
+          {
+            rank: 4, title: 'Black Gelding', coat: '#1f2937', points: '#09090b', marking: '2 Hind Socks',
+            sideNote: 'Hollow-backed, high-headed, and resistant to bit contact.',
+            trackNote: 'Wrings tail and tosses head on the rail.',
+            railNote: 'Broke gait from jog to lope twice and picked up the wrong lead on the second direction.',
+            strength: 'placed 4th due to breaking gait and wrong lead penalties',
+            grant: 'prompt halt when asked'
+          }
+        ]
+      },
+      'Reining': {
+        type: 'Performance',
+        disciplineDesc: 'Reining — Judged on precision, willingness, speed control, spins, flying lead changes, rollbacks, and sliding stops.',
+        archetypes: [
+          {
+            rank: 1, title: 'Bay Stallion', coat: '#7c3f1d', points: '#111111', marking: 'Star & Snip',
+            sideNote: 'Willing, guided on a completely draped rein with zero resistance.',
+            trackNote: 'Crisp, centered spins with planted pivot foot and straight rundowns.',
+            railNote: 'Distinct large-fast/small-slow circle speed control, exact center flying lead change, and deep 20-ft sliding stops.',
+            strength: 'highest degree of maneuver difficulty, speed control, and deep sliding stops',
+            grant: 'slightly faster spin cadence on #2'
+          },
+          {
+            rank: 2, title: 'Sorrel Mare', coat: '#a0522d', points: '#8b4513', marking: 'Blaze & 2 Socks',
+            sideNote: 'Clean, accurate pattern with soft mouth and good attitude.',
+            trackNote: 'True circles and square rollbacks, slightly shorter sliding stops than #1.',
+            railNote: 'Executed clean flying lead changes and straight backup.',
+            strength: 'more accurate lead changes, cleaner stops, and zero penalties compared to #3',
+            grant: 'bold rundown speed on #3'
+          },
+          {
+            rank: 3, title: 'Dun Gelding', coat: '#c69c53', points: '#1e1b18', marking: 'Dorsal Stripe',
+            sideNote: 'Showed good athletic ability, but over-spun by ¼ turn (1-point penalty) and anticipated the final stop.',
+            trackNote: 'Drifted slightly off center on the large fast circle.',
+            railNote: 'Late by one stride on the second flying lead change (½-point penalty).',
+            strength: 'completed all required maneuvers on-pattern unlike #4',
+            grant: 'deep initial sliding stop on #4'
+          },
+          {
+            rank: 4, title: 'Paint Gelding', coat: '#9a3412', points: '#ffffff', marking: 'Tobiano Pattern',
+            sideNote: 'Heavy on the bit, froze in the second set of spins, and backed crookedly.',
+            trackNote: 'Broke gait during the small slow circle (2-point penalty).',
+            railNote: 'Out-of-lead for three strides around the end of the arena.',
+            strength: 'placed 4th due to multiple maneuver penalties and loss of lead',
+            grant: 'athletic frame'
+          }
+        ]
+      },
+      'Hunter Under Saddle': {
+        type: 'Performance',
+        disciplineDesc: 'Hunter Under Saddle — Judged on long, low, ground-covering forward stride, light rein contact, and bright, willing expression.',
+        archetypes: [
+          {
+            rank: 1, title: 'Dark Bay Gelding', coat: '#4a2511', points: '#111111', marking: 'Star',
+            sideNote: 'Light, steady contact, ears forward, carrying head/neck slightly above the withers in natural self-carriage.',
+            trackNote: 'Long, straight, daisy-cutter tracking with minimal knee action.',
+            railNote: 'Sweeping walk, effortless ground-covering trot, and rhythmic, balanced 3-beat canter.',
+            strength: 'longest, lowest, most effortless ground-covering stride with ideal contact',
+            grant: 'slightly smoother downward transition on #2'
+          },
+          {
+            rank: 2, title: 'Grey Mare', coat: '#94a3b8', points: '#475569', marking: 'Dapple Grey',
+            sideNote: 'Attractive hunter frame and consistent rhythm throughout all three gaits.',
+            trackNote: 'Tracks true and responds promptly to subtle rider cues.',
+            railNote: 'Good extension at the trot and clean canter departs, slightly shorter-strided than #1.',
+            strength: 'more forward impulsion, lighter contact, and truer hunter frame than #3',
+            grant: 'very quiet attitude in the lineup on #3'
+          },
+          {
+            rank: 3, title: 'Chestnut Gelding', coat: '#b45309', points: '#92400e', marking: 'Blaze & Stocking',
+            sideNote: 'Travels slightly behind the vertical and lacks forward impulsion at the trot.',
+            trackNote: 'Too much knee action (more saddle-type than hunter-type).',
+            railNote: 'Short, choppy stride at the canter; required strong rider leg cues.',
+            strength: 'maintained correct canter leads on both directions unlike #4',
+            grant: 'good length of stride at the walk on #4'
+          },
+          {
+            rank: 4, title: 'Bay Mare', coat: '#78350f', points: '#18181b', marking: 'Snip',
+            sideNote: 'Above the bit, hollow-backed, and anxious on the rail.',
+            trackNote: 'Cross-cantered (disunited) for several strides on the left direction.',
+            railNote: 'Broke from canter to trot twice and resisted backing in the lineup.',
+            strength: 'placed 4th due to cross-cantering and breaking gait',
+            grant: 'athletic build'
+          }
+        ]
+      },
+      'Western Horsemanship / Trail': {
+        type: 'Performance',
+        disciplineDesc: 'Western Horsemanship & Trail — Evaluates rider seat/hands/pattern precision (Horsemanship) and obstacle obedience/care (Trail).',
+        archetypes: [
+          {
+            rank: 1, title: 'Sorrel Gelding & Rider', coat: '#9a3412', points: '#7c2d12', marking: 'Star & Strip',
+            sideNote: 'Rider maintains straight ear-shoulder-hip-heel alignment, quiet hands, and seamless weight cues.',
+            trackNote: 'Square corners, exact marker stops, and clean sidepass over logs without a single tick.',
+            railNote: 'Smooth gate work, rhythmic jog-overs, and effortless rail transitions.',
+            strength: 'most accurate pattern/obstacle execution with invisible rider aids',
+            grant: 'slightly faster gate passage on #2'
+          },
+          {
+            rank: 2, title: 'Bay Mare & Rider', coat: '#78350f', points: '#111111', marking: 'Snip',
+            sideNote: 'Solid, balanced rider position and responsive horse; one minor tick on the final lope-over pole (½-point penalty).',
+            trackNote: 'Clean wooden bridge crossing and straight L-backup.',
+            railNote: 'Steady, consistent rail performance.',
+            strength: 'better rider posture, quieter hands, and cleaner obstacle work than #3',
+            grant: 'zero ticks over the trot poles on #3'
+          },
+          {
+            rank: 3, title: 'Buckskin Gelding & Rider', coat: '#c69c53', points: '#1e1b18', marking: 'Star',
+            sideNote: 'Rider leans forward on stops and looks down at the poles; horse stepped on two lope-over poles (2-point penalty).',
+            trackNote: 'Wide turn entering the chute and hesitant pause before the bridge.',
+            railNote: 'Correct leads on the rail, though rider hands were visibly busy.',
+            strength: 'completed the gate and all obstacles on-course unlike #4',
+            grant: 'good rider heel-down position on #4'
+          },
+          {
+            rank: 4, title: 'Paint Mare & Rider', coat: '#7c2d12', points: '#ffffff', marking: 'Overo Pattern',
+            sideNote: 'Rider lost stirrup briefly during turn and horse knocked over the trot-over standard (3-point severe penalty).',
+            trackNote: 'Let go of the gate latch prematurely during the right-hand gate.',
+            railNote: 'Broke gait during the extended jog.',
+            strength: 'placed 4th due to gate infraction and knocked-over obstacle',
+            grant: 'calm walk onto the bridge'
+          }
+        ]
+      }
+    };
+
+    // 2G. CDE Prep Checklist Items
+    const CHECKLIST_ITEMS = [
+      { id: 'c1', division: 'junior', group: 'Anatomy & Conformation', text: 'Identify all 10 major external anatomy landmarks on a horse' },
+      { id: 'c2', division: 'junior', group: 'Anatomy & Conformation', text: 'Distinguish between 5 major unsoundnesses and 4 common blemishes' },
+      { id: 'c3', division: 'junior', group: 'Breeds & Colors', text: 'Identify 10 horse breeds and all major coat colors & dilutions (Bay, Dun, Buckskin, Palomino, Roan)' },
+      { id: 'c4', division: 'junior', group: 'Breeds & Colors', text: 'Differentiate Star, Strip, Snip, Blaze, Bald Face, Coronet, Sock, and Stocking' },
+      { id: 'c5', division: 'junior', group: 'Judging & Classes', text: 'Rank Halter evaluation priorities in official order (Balance, Structure/Travel, Breed/Sex, Muscling)' },
+      { id: 'c6', division: 'junior', group: 'Judging & Classes', text: 'Complete at least 4 randomized 4-horse judging classes with 45+ Hormel points' },
+      { id: 'c7', division: 'junior', group: 'Nutrition & Tack', text: 'Explain hindgut fermentation, colic causes, and mare gestation length (336–340 days)' },
+      { id: 'c8', division: 'junior', group: 'Written Exam', text: 'Score 85% or higher on the Practice Quiz Bank' },
+      // Senior HS Oral Reasons & Management Milestones
+      { id: 'c9', division: 'senior', group: 'Senior Oral Reasons (HS)', text: 'Deliver a structured 2-minute Oral Reasons set (Opening, Top Pair, Middle Pair, Bottom Pair, Closing)' },
+      { id: 'c10', division: 'senior', group: 'Senior Oral Reasons (HS)', text: 'Use comparative livestock/equine terminology ("deeper-hearted," "shorter-coupled," "truer-tracking") without saying "better"' },
+      { id: 'c11', division: 'senior', group: 'Senior Management (HS)', text: 'Calculate daily hay/concentrate feed rations and max single-meal grain limits (0.5% BW)' },
+      { id: 'c12', division: 'senior', group: 'Senior Management (HS)', text: 'Complete all 3 Senior Horse Management & Pedigree/Health scenarios accurately' }
+    ];
+
+    // ===========================================================
+    // 3. NAVIGATION & DIVISION SWITCHER
+    // ===========================================================
+
+    function setDivision(div) {
+      appState.division = div;
+      saveState();
+
+      const btnJunior = document.getElementById('btn-div-junior');
+      const btnSenior = document.getElementById('btn-div-senior');
+      const badge = document.getElementById('header-division-badge');
+      const seniorTabBtn = document.getElementById('nav-tab-senior');
+
+      if (div === 'senior') {
+        btnSenior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#ffc845] text-[#004c97] shadow';
+        btnJunior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-white/80 hover:text-white';
+        badge.textContent = 'Senior Division (HS)';
+        seniorTabBtn.classList.remove('hidden');
+        showToast('Senior Division (HS) activated! Horse Management tab, HS quiz questions & Oral Reasons milestones unlocked.', 'success');
+      } else {
+        btnJunior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#ffc845] text-[#004c97] shadow';
+        btnSenior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-white/80 hover:text-white';
+        badge.textContent = 'Junior Division (MS)';
+        seniorTabBtn.classList.add('hidden');
+        if (appState.activeTab === 'senior') {
+          switchTab('study');
+        }
+        showToast('Junior Division (MS) activated.', 'info');
+      }
+
+      renderQuizQuestions();
+      renderChecklist();
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabName;
+        if (isTarget) {
+          btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-[#ffc845] text-[#004c97] shadow-sm';
+        } else {
+          btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-white/85 hover:bg-white/10';
+        }
+      });
+    }
+
+    function switchSubModule(subName) {
+      appState.activeSubMod = subName;
+
+      document.querySelectorAll('.sub-mod-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`submod-${subName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.sub-mod-btn').forEach(btn => {
+        btn.className = 'sub-mod-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white hover:border-[#004c97]/40 transition-all';
+        const badge = btn.querySelector('span');
+        const title = btn.querySelector('div');
+        if (badge) badge.className = 'w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs';
+        if (title) title.className = 'flex items-center gap-2 font-bold text-sm text-slate-800';
+      });
+
+      const activeBtn = document.getElementById(`sub-btn-${subName}`);
+      if (activeBtn) {
+        activeBtn.className = 'sub-mod-btn p-3 rounded-xl text-left border-2 border-[#004c97] bg-[#e6f0fa] transition-all';
+        const badge = activeBtn.querySelector('span');
+        const title = activeBtn.querySelector('div');
+        if (badge) badge.className = 'w-6 h-6 rounded-lg bg-[#004c97] text-white flex items-center justify-center text-xs';
+        if (title) title.className = 'flex items-center gap-2 font-bold text-sm text-[#004c97]';
+      }
+    }
+
+    // ===========================================================
+    // 4. STUDY MODULES RENDERING
+    // ===========================================================
+
+    function renderAnatomyModule() {
+      const pinsLayer = document.getElementById('anatomy-pins-layer');
+      const quickPills = document.getElementById('anatomy-quick-pills');
+      pinsLayer.innerHTML = '';
+      quickPills.innerHTML = '';
+
+      ANATOMY_LANDMARKS.forEach(lm => {
+        const isSelected = lm.id === appState.selectedPinId;
+
+        // SVG Pin Group
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `anatomy-pin ${isSelected ? 'anatomy-pin-active' : ''}`);
+        g.onclick = () => selectAnatomyPin(lm.id);
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', lm.x);
+        circle.setAttribute('cy', lm.y);
+        circle.setAttribute('r', isSelected ? '15' : '12');
+        circle.setAttribute('fill', isSelected ? '#ffc845' : '#004c97');
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '2.5');
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lm.x);
+        text.setAttribute('y', lm.y + 4);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('fill', isSelected ? '#004c97' : '#ffffff');
+        text.textContent = lm.id;
+
+        g.appendChild(circle);
+        g.appendChild(text);
+        pinsLayer.appendChild(g);
+
+        // Quick Pill Button
+        const pill = document.createElement('button');
+        pill.className = isSelected
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#004c97] text-[#ffc845] shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        pill.textContent = `${lm.id}. ${lm.name}`;
+        pill.onclick = () => selectAnatomyPin(lm.id);
+        quickPills.appendChild(pill);
+      });
+
+      // Detail Card
+      const current = ANATOMY_LANDMARKS.find(l => l.id === appState.selectedPinId) || ANATOMY_LANDMARKS[0];
+      document.getElementById('anatomy-detail-card').innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase bg-[#ffc845] text-[#004c97] px-2.5 py-0.5 rounded-full">
+              Landmark #${current.id} • ${current.region}
+            </span>
+            <span class="text-xs font-bold text-slate-400">Tap diagram pins</span>
+          </div>
+          <h4 class="text-xl font-extrabold text-[#004c97] mt-2">${current.name}</h4>
+
+          <div class="mt-3 space-y-3 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span>Ideal Conformation</span>
+              </div>
+              <p class="text-slate-700 mt-1">${current.ideal}</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                <span>Common Conformation Faults</span>
+              </div>
+              <p class="text-slate-700 mt-1">${current.faults}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-100">
+          <button onclick="selectAnatomyPin(${current.id > 1 ? current.id - 1 : 10})" class="text-xs font-bold text-[#004c97] hover:underline">
+            <i class="fa-solid fa-chevron-left mr-1"></i> Previous Landmark
+          </button>
+          <button onclick="selectAnatomyPin(${current.id < 10 ? current.id + 1 : 1})" class="text-xs font-bold text-[#004c97] hover:underline">
+            Next Landmark <i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectAnatomyPin(id) {
+      appState.selectedPinId = id;
+      renderAnatomyModule();
+    }
+
+    function filterBreeds(group) {
+      appState.breedFilter = group;
+      document.querySelectorAll('.breed-filter-btn').forEach(btn => {
+        if (btn.textContent.includes(group) || (group === 'All' && btn.textContent.includes('All')) || (group === 'DraftPony' && btn.textContent.includes('Draft'))) {
+          btn.className = 'breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white';
+        } else {
+          btn.className = 'breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderBreedsAndColors();
+    }
+
+    function renderBreedsAndColors() {
+      const grid = document.getElementById('breeds-grid');
+      const filtered = appState.breedFilter === 'All'
+        ? BREEDS_DATA
+        : BREEDS_DATA.filter(b => b.group === appState.breedFilter);
+
+      grid.innerHTML = filtered.map(b => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#004c97]/40 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase bg-[#e6f0fa] text-[#004c97] px-2.5 py-0.5 rounded-full">${b.group === 'DraftPony' ? 'Draft & Pony' : b.group + ' Breed'}</span>
+              <span class="text-xs font-bold text-slate-500">${b.height}</span>
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900">${b.name}</h4>
+            <p class="text-[11px] text-slate-500 font-semibold mb-2">Origin: ${b.origin}</p>
+            <p class="text-xs text-slate-700 leading-relaxed">${b.traits}</p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200 text-xs">
+            <strong class="text-[#004c97]">Primary Uses:</strong> <span class="text-slate-600">${b.uses}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const colorsList = document.getElementById('coat-colors-list');
+      colorsList.innerHTML = COAT_COLORS.map(c => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-[#004c97]">${c.name}</div>
+          <p class="text-xs text-slate-600 mt-0.5">${c.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function checkMiniDrill() {
+      const picks = [
+        document.getElementById('mini-p1').value,
+        document.getElementById('mini-p2').value,
+        document.getElementById('mini-p3').value,
+        document.getElementById('mini-p4').value
+      ];
+      if (new Set(picks).size < 4) {
+        showToast('Please select each horse (#1, #2, #3, #4) exactly once.', 'warning');
+        return;
+      }
+      const orderStr = picks.join(' - ');
+      const feedback = document.getElementById('mini-drill-feedback');
+      feedback.classList.remove('hidden');
+
+      if (orderStr === '1 - 3 - 4 - 2') {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 border border-emerald-300 text-emerald-900';
+        feedback.innerHTML = `<strong>Official Placing: 1 - 3 - 4 - 2 (50/50 Points!)</strong><br/>#1 easily wins the class on balance, 45° shoulder, muscle volume, and straight tracking. #3 places over #4 on hock correctness and muscle tie-in, while #2 places 4th due to being long-backed, steep-shouldered, and toeing-out.`;
+      } else {
+        feedback.className = 'mt-3 p-3.5 rounded-xl text-xs sm:text-sm bg-amber-50 border border-amber-300 text-amber-900';
+        feedback.innerHTML = `<strong>Your Placing: ${orderStr} | Official Placing: 1 - 3 - 4 - 2</strong><br/>Remember Halter priorities: #1 is most balanced and soundest; #3 has cleaner hock angle than #4 (who is post-legged); and #2 is steepest in the shoulder and toes-out.`;
+      }
+    }
+
+    function resetMiniDrill() {
+      document.getElementById('mini-p1').value = '1';
+      document.getElementById('mini-p2').value = '2';
+      document.getElementById('mini-p3').value = '3';
+      document.getElementById('mini-p4').value = '4';
+      document.getElementById('mini-drill-feedback').classList.add('hidden');
+    }
+
+    // ===========================================================
+    // 5. PRACTICE QUIZZES
+    // ===========================================================
+
+    function setQuizFilter(cat) {
+      appState.quizFilter = cat;
+      document.querySelectorAll('.quiz-cat-btn').forEach(btn => {
+        if ((cat === 'All' && btn.textContent.includes('All')) || btn.textContent.includes(cat.split(' ')[0])) {
+          btn.className = 'quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white';
+        } else {
+          btn.className = 'quiz-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderQuizQuestions();
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      const available = QUIZ_BANK.filter(q => {
+        if (appState.division === 'junior' && q.division === 'senior') return false;
+        if (appState.quizFilter !== 'All' && q.category !== appState.quizFilter) return false;
+        return true;
+      });
+
+      container.innerHTML = available.map((q, idx) => {
+        const userChoice = appState.quizAnswers[q.id];
+        const isAnswered = userChoice !== undefined;
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          let btnStyle = 'bg-slate-50 hover:bg-[#e6f0fa] border-slate-200 text-slate-800';
+          let iconHtml = `<span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+          if (isAnswered) {
+            if (optIdx === q.answer) {
+              btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+              iconHtml = `<span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>`;
+            } else if (optIdx === userChoice && userChoice !== q.answer) {
+              btnStyle = 'bg-red-50 border-red-400 text-red-900';
+              iconHtml = `<span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+            } else {
+              btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
+            }
+          }
+
+          return `
+            <button onclick="answerQuizQuestion('${q.id}', ${optIdx})" class="w-full text-left p-3 rounded-xl border-2 transition flex items-center gap-3 text-xs sm:text-sm ${btnStyle}">
+              ${iconHtml}
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold uppercase bg-[#e6f0fa] text-[#004c97] px-2.5 py-0.5 rounded-full">
+                Q${idx + 1} • ${q.category}
+              </span>
+              ${q.division === 'senior' ? '<span class="text-[11px] font-bold bg-[#ffc845] text-[#004c97] px-2 py-0.5 rounded-full">Senior HS</span>' : ''}
+            </div>
+            <h4 class="font-bold text-sm sm:text-base text-slate-900 mb-3">${q.q}</h4>
+            <div class="space-y-2">${optionsHtml}</div>
+            ${isAnswered ? `
+              <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${userChoice === q.answer ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                <strong>${userChoice === q.answer ? 'Correct!' : 'Review:'}</strong> ${q.explanation}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateQuizStats();
+    }
+
+    function answerQuizQuestion(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      saveState();
+      renderQuizQuestions();
+    }
+
+    function updateQuizStats() {
+      const visibleQs = QUIZ_BANK.filter(q => appState.division === 'senior' || q.division === 'junior');
+      let answeredCount = 0;
+      let correctCount = 0;
+      visibleQs.forEach(q => {
+        if (appState.quizAnswers[q.id] !== undefined) {
+          answeredCount++;
+          if (appState.quizAnswers[q.id] === q.answer) correctCount++;
+        }
+      });
+      const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+      document.getElementById('quiz-stat-answered').textContent = `${answeredCount} / ${visibleQs.length}`;
+      document.getElementById('quiz-stat-accuracy').textContent = `${pct}%`;
+    }
+
+    function resetQuizStats() {
+      appState.quizAnswers = {};
+      saveState();
+      renderQuizQuestions();
+      showToast('Quiz answers and accuracy tracker reset.', 'info');
+    }
+
+    // ===========================================================
+    // 6. 3D FLIP FLASHCARDS
+    // ===========================================================
+
+    function getFilteredFlashcards() {
+      const list = appState.fcFilter === 'All'
+        ? FLASHCARDS_DATA
+        : FLASHCARDS_DATA.filter(c => c.category === appState.fcFilter);
+      return list;
+    }
+
+    function filterFlashcards(cat) {
+      appState.fcFilter = cat;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+
+      document.querySelectorAll('.fc-filter-btn').forEach(btn => {
+        if ((cat === 'All' && btn.textContent.includes('All')) || btn.textContent.includes(cat.split(' ')[0])) {
+          btn.className = 'fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white';
+        } else {
+          btn.className = 'fc-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+        }
+      });
+
+      const list = getFilteredFlashcards();
+      appState.fcOrder = list.map((_, i) => i);
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      const list = getFilteredFlashcards();
+      appState.fcOrder = list.map((_, i) => i).sort(() => Math.random() - 0.5);
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      renderFlashcard();
+      showToast('Flashcard deck shuffled!', 'info');
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredFlashcards();
+      if (!appState.fcOrder || appState.fcOrder.length !== list.length) {
+        appState.fcOrder = list.map((_, i) => i);
+      }
+      const actualIdx = appState.fcOrder[appState.fcIndex] || 0;
+      const card = list[actualIdx];
+
+      document.getElementById('fc-counter').textContent = `Card ${appState.fcIndex + 1} of ${list.length}`;
+      document.getElementById('fc-category-badge').textContent = card.category;
+      document.getElementById('fc-front-text').textContent = card.front;
+      document.getElementById('fc-back-text').textContent = card.back;
+
+      const inner = document.getElementById('fc-card-inner');
+      if (appState.fcFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function flipCurrentCard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredFlashcards();
+      appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      appState.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredFlashcards();
+      appState.fcIndex = (appState.fcIndex - 1 + list.length) % list.length;
+      appState.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    // ===========================================================
+    // 7. RANDOMIZED 4-HORSE JUDGING RING SIMULATOR & MP4 PLAYER
+    // ===========================================================
+
+    // Helper to wrap text cleanly inside SVG boxes so nothing ever overflows
+    function wrapSvgText(text, maxCharsPerLine = 42, maxLines = 3) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        if ((current + ' ' + word).trim().length <= maxCharsPerLine) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
+    function generateNewJudgingClass() {
+      const selectEl = document.getElementById('sim-class-select');
+      appState.simClass = selectEl.value;
+      const template = JUDGING_CLASS_TEMPLATES[appState.simClass];
+
+      // Shuffle the 4 archetypes into random #1-#4 ring numbers
+      const shuffled = [...template.archetypes]
+        .map(item => ({ ...item, sortKey: Math.random() }))
+        .sort((a, b) => a.sortKey - b.sortKey)
+        .map((item, idx) => ({
+          ...item,
+          ringNumber: idx + 1 // #1, #2, #3, #4
+        }));
+
+      appState.simHorses = shuffled;
+
+      // Determine official order by archetype rank (1st -> 4th)
+      appState.simOfficialOrder = [...shuffled]
+        .sort((a, b) => a.rank - b.rank)
+        .map(h => h.ringNumber);
+
+      // Randomize realistic Hormel cut scores (e.g., 2-5 points)
+      appState.simCuts = [
+        Math.floor(Math.random() * 3) + 2, // 2..4
+        Math.floor(Math.random() * 3) + 2, // 2..4
+        Math.floor(Math.random() * 3) + 3  // 3..5
+      ];
+
+      document.getElementById('sim-results-panel').classList.add('hidden');
+      renderJudgingArena();
+      showToast(`Generated new randomized lineup for ${appState.simClass}!`, 'info');
+    }
+
+    function setSimAngle(angle) {
+      appState.simAngle = angle;
+      document.querySelectorAll('.sim-angle-btn').forEach(btn => {
+        btn.className = 'sim-angle-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      document.getElementById(`angle-btn-${angle}`).className = 'sim-angle-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004c97] text-white';
+      renderJudgingArena();
+    }
+
+    function renderHorseAngleSvg(horse, angle) {
+      const noteText = angle === 'side' ? horse.sideNote : (angle === 'tracking' ? horse.trackNote : horse.railNote);
+      const wrappedLines = wrapSvgText(noteText, 48, 3);
+      const tspans = wrappedLines.map((line, i) => `<tspan x="210" dy="${i === 0 ? 0 : 14}">${line}</tspan>`).join('');
+
+      // Conformation posture tweak based on rank for visual realism
+      const backDip = horse.rank === 4 ? 137 : 128;
+      const shoulderX = horse.rank === 4 ? 148 : 132;
+
+      if (angle === 'side') {
+        return `
+          <svg viewBox="0 0 420 225" class="w-full h-auto rounded-xl border border-slate-200 bg-gradient-to-b from-sky-50 to-amber-50/70">
+            <!-- Arena Fence -->
+            <line x1="15" y1="155" x2="405" y2="155" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Ring Number Badge -->
+            <rect x="12" y="10" width="54" height="24" rx="8" fill="#004c97" />
+            <text x="39" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#ffc845">#${horse.ringNumber}</text>
+            <text x="76" y="26" font-size="11" font-weight="700" fill="#1e293b">${horse.title} (${horse.marking})</text>
+
+            <!-- Side Horse Vector -->
+            <path d="M 85,72 C 80,62 84,52 93,48 L 98,38 L 104,48 C 118,55 135,68 ${shoulderX},80 C 165,86 210,${backDip - 42} 255,80 C 280,75 305,82 322,95 L 315,125 L 322,152 L 310,152 L 304,122 L 292,152 L 281,152 L 285,115 C 245,120 190,120 155,114 L 150,152 L 139,152 L 136,115 L 125,152 L 114,152 L 116,105 C 102,102 88,92 85,72 Z"
+              fill="${horse.coat}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
+            <!-- Mane & Tail -->
+            <path d="M 104,48 C 122,54 136,66 ${shoulderX},78" stroke="${horse.points}" stroke-width="4" fill="none" />
+            <path d="M 322,95 C 338,104 342,130 336,150" stroke="${horse.points}" stroke-width="5" stroke-linecap="round" fill="none" />
+
+            <!-- Wrapped Caption Box Inside SVG -->
+            <rect x="12" y="162" width="396" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">${tspans}</text>
+          </svg>
+        `;
+      } else if (angle === 'tracking') {
+        const legSplay = horse.rank === 4 ? 12 : (horse.rank === 3 ? 5 : 0);
+        return `
+          <svg viewBox="0 0 420 225" class="w-full h-auto rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50 to-amber-50/70">
+            <line x1="15" y1="155" x2="405" y2="155" stroke="#cbd5e1" stroke-width="2" />
+            <rect x="12" y="10" width="54" height="24" rx="8" fill="#004c97" />
+            <text x="39" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#ffc845">#${horse.ringNumber}</text>
+            <text x="76" y="26" font-size="11" font-weight="700" fill="#1e293b">Rear/Front Tracking — ${horse.title}</text>
+
+            <!-- Plumb Reference Lines -->
+            <line x1="185" y1="45" x2="185" y2="154" stroke="#004c97" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line x1="235" y1="45" x2="235" y2="154" stroke="#004c97" stroke-width="1.5" stroke-dasharray="4 3" />
+
+            <!-- Hindquarter Rear View -->
+            <ellipse cx="210" cy="76" rx="42" ry="30" fill="${horse.coat}" stroke="#1e293b" stroke-width="2" />
+            <!-- Left & Right Hind Legs -->
+            <line x1="185" y1="98" x2="${185 - legSplay}" y2="152" stroke="${horse.coat}" stroke-width="9" stroke-linecap="round" />
+            <line x1="235" y1="98" x2="${235 + legSplay}" y2="152" stroke="${horse.coat}" stroke-width="9" stroke-linecap="round" />
+            <!-- Tail -->
+            <path d="M 210,72 L 210,136" stroke="${horse.points}" stroke-width="7" stroke-linecap="round" />
+            <text x="295" y="92" font-size="10" font-weight="700" fill="#004c97">Dashed = Ideal Plumb Line</text>
+
+            <rect x="12" y="162" width="396" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">${tspans}</text>
+          </svg>
+        `;
+      } else {
+        return `
+          <svg viewBox="0 0 420 225" class="w-full h-auto rounded-xl border border-slate-200 bg-gradient-to-b from-emerald-50/60 to-amber-50/70">
+            <!-- Arena Rail Perspective -->
+            <line x1="15" y1="130" x2="405" y2="130" stroke="#92400e" stroke-width="3" />
+            <line x1="15" y1="145" x2="405" y2="145" stroke="#92400e" stroke-width="2" />
+            <rect x="12" y="10" width="54" height="24" rx="8" fill="#004c97" />
+            <text x="39" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#ffc845">#${horse.ringNumber}</text>
+            <text x="76" y="26" font-size="11" font-weight="700" fill="#1e293b">Rail Movement — ${horse.title}</text>
+
+            <!-- Stride Arcs -->
+            <path d="M 90,152 Q 145,134 200,152 Q 255,134 310,152" stroke="#004c97" stroke-width="2.5" fill="none" stroke-dasharray="5 3" />
+            <circle cx="200" cy="90" r="22" fill="${horse.coat}" stroke="#1e293b" stroke-width="2" />
+            <text x="200" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">#${horse.ringNumber}</text>
+            <text x="200" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#004c97">Gait Cadence &amp; Stride Extension</text>
+
+            <rect x="12" y="162" width="396" height="54" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="210" y="179" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e293b">${tspans}</text>
+          </svg>
+        `;
+      }
+    }
+
+    function renderJudgingArena() {
+      const grid = document.getElementById('sim-horses-grid');
+      grid.innerHTML = appState.simHorses.map(h => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          ${renderHorseAngleSvg(h, appState.simAngle)}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#004c97] block">Profile:</strong>
+              <span class="text-slate-600">${h.sideNote}</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#004c97] block">Tracking:</strong>
+              <span class="text-slate-600">${h.trackNote}</span>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#004c97] block">Movement:</strong>
+              <span class="text-slate-600">${h.railNote}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Hormel-Style Placing Score Calculator (Out of 50)
+    function calculateHormelScore(userOrder, officialOrder, cuts) {
+      // Pairwise comparison across all 6 pairs (0-1, 0-2, 0-3, 1-2, 1-3, 2-3)
+      const [c1, c2, c3] = cuts;
+      const pairPenalties = [
+        { high: officialOrder[0], low: officialOrder[1], pen: c1 },
+        { high: officialOrder[0], low: officialOrder[2], pen: c1 + c2 },
+        { high: officialOrder[0], low: officialOrder[3], pen: c1 + c2 + c3 },
+        { high: officialOrder[1], low: officialOrder[2], pen: c2 },
+        { high: officialOrder[1], low: officialOrder[3], pen: c2 + c3 },
+        { high: officialOrder[2], low: officialOrder[3], pen: c3 }
+      ];
+
+      let deduction = 0;
+      pairPenalties.forEach(p => {
+        if (userOrder.indexOf(p.high) > userOrder.indexOf(p.low)) {
+          deduction += p.pen;
+        }
+      });
+
+      return Math.max(0, 50 - deduction);
+    }
+
+    function gradeSimulationClass() {
+      const picks = [
+        parseInt(document.getElementById('sim-pick-1').value, 10),
+        parseInt(document.getElementById('sim-pick-2').value, 10),
+        parseInt(document.getElementById('sim-pick-3').value, 10),
+        parseInt(document.getElementById('sim-pick-4').value, 10)
+      ];
+
+      if (new Set(picks).size < 4) {
+        showToast('Invalid placing: each horse (#1, #2, #3, #4) must appear exactly once.', 'warning');
+        return;
+      }
+
+      const official = appState.simOfficialOrder;
+      const score = calculateHormelScore(picks, official, appState.simCuts);
+      const h1 = appState.simHorses.find(h => h.ringNumber === official[0]);
+      const h2 = appState.simHorses.find(h => h.ringNumber === official[1]);
+      const h3 = appState.simHorses.find(h => h.ringNumber === official[2]);
+      const h4 = appState.simHorses.find(h => h.ringNumber === official[3]);
+
+      const panel = document.getElementById('sim-results-panel');
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-[#004c97] text-[#ffc845] px-2.5 py-0.5 rounded-full">Official Judge's Card</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">
+              Your Placing: <span class="text-[#004c97]">${picks.join(' - ')}</span> &nbsp;|&nbsp;
+              Official Placing: <span class="text-emerald-700">${official.join(' - ')}</span>
+            </h3>
+            <p class="text-xs text-slate-500">Official Cuts: <strong>${appState.simCuts.join(' - ')}</strong></p>
+          </div>
+          <div class="bg-[#ffc845] text-[#004c97] px-4 py-2.5 rounded-2xl text-center shrink-0">
+            <div class="text-[11px] font-extrabold uppercase">Placing Score</div>
+            <div class="text-2xl font-black">${score} / 50</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5 text-xs sm:text-sm text-slate-800">
+          <h4 class="font-extrabold text-[#004c97] flex items-center gap-1.5">
+            <i class="fa-solid fa-microphone-lines text-[#ffc845]"></i>
+            <span>Sample Georgia FFA Oral Reasons Set (${official.join(' - ')})</span>
+          </h4>
+          <p><strong>Opening:</strong> "I placed this class of ${appState.simClass} <strong>${official.join(' - ')}</strong>. I found a logical top pair in <strong>#${h1.ringNumber}</strong> and <strong>#${h2.ringNumber}</strong>, placing <strong>#${h1.ringNumber}</strong> at the top of the class as the ${h1.strength}."</p>
+          <p><strong>Top Pair (#${h1.ringNumber} over #${h2.ringNumber}):</strong> "In my top pair, I placed #${h1.ringNumber} (${h1.title}) over #${h2.ringNumber} (${h2.title}) because ${h1.sideNote.toLowerCase()} Furthermore, ${h1.railNote.toLowerCase()} I grant that #${h2.ringNumber} had ${h1.grant}."</p>
+          <p><strong>Middle Pair (#${h2.ringNumber} over #${h3.ringNumber}):</strong> "Moving to the middle pair, I placed #${h2.ringNumber} over #${h3.ringNumber} (${h3.title}) because #${h2.ringNumber} showed ${h2.strength}. I do grant ${h2.grant} on #${h3.ringNumber}."</p>
+          <p><strong>Bottom Pair (#${h3.ringNumber} over #${h4.ringNumber}):</strong> "Finally, in the bottom pair, I placed #${h3.ringNumber} over #${h4.ringNumber} (${h4.title}) because #${h3.ringNumber} had ${h3.strength}, whereas #${h4.ringNumber} was ${h4.strength}."</p>
+          <p><strong>Closing:</strong> "For these reasons, I placed this class of ${appState.simClass} <strong>${official.join(' - ')}</strong>. Thank you."</p>
+        </div>
+      `;
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Offline MP4 Video Player Logic
+    function loadLocalVideoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const player = document.getElementById('offline-video-player');
+      player.src = url;
+      player.load();
+      document.getElementById('video-status-label').textContent = `Loaded local file: ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+      showToast(`Loaded local video: ${file.name}`, 'success');
+    }
+
+    function loadRepoVideoPath(path) {
+      if (!path) return;
+      const player = document.getElementById('offline-video-player');
+      player.src = path;
+      player.load();
+      document.getElementById('video-status-label').textContent = `Loaded GitHub repo video path: ${path}`;
+      showToast(`Selected repo video: ${path}`, 'info');
+    }
+
+    function setVideoSpeed(rate) {
+      const player = document.getElementById('offline-video-player');
+      player.playbackRate = rate;
+      document.querySelectorAll('.vid-speed-btn').forEach(btn => {
+        if (parseFloat(btn.textContent) === rate) {
+          btn.className = 'vid-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#004c97] text-white';
+        } else {
+          btn.className = 'vid-speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-700';
+        }
+      });
+      showToast(`Playback speed set to ${rate}x`, 'info');
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function renderVideoTimestamps() {
+      const list = document.getElementById('video-timestamps-list');
+      list.innerHTML = appState.videoNotes.map((note, idx) => `
+        <div class="flex items-start justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+          <button onclick="seekVideoTo(${note.time})" class="text-left flex-1 hover:text-[#004c97]">
+            <span class="font-extrabold bg-[#004c97] text-[#ffc845] px-2 py-0.5 rounded mr-1.5">${formatSeconds(note.time)}</span>
+            <span class="text-slate-700">${note.text}</span>
+          </button>
+          <button onclick="removeVideoNote(${idx})" class="text-slate-400 hover:text-red-600 px-1" title="Delete note">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function seekVideoTo(seconds) {
+      const player = document.getElementById('offline-video-player');
+      try {
+        player.currentTime = seconds;
+        player.play();
+      } catch (e) {
+        showToast(`Timestamp ${formatSeconds(seconds)} selected. Load an MP4 file to play.`, 'info');
+      }
+    }
+
+    function addCurrentTimestampNote() {
+      const input = document.getElementById('new-timestamp-note');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Enter a judging note before stamping.', 'warning');
+        return;
+      }
+      const player = document.getElementById('offline-video-player');
+      const time = Math.floor(player.currentTime || 0);
+      appState.videoNotes.push({ time, text });
+      appState.videoNotes.sort((a, b) => a.time - b.time);
+      input.value = '';
+      saveState();
+      renderVideoTimestamps();
+      showToast(`Added note at ${formatSeconds(time)}`, 'success');
+    }
+
+    function removeVideoNote(idx) {
+      appState.videoNotes.splice(idx, 1);
+      saveState();
+      renderVideoTimestamps();
+    }
+
+    // ===========================================================
+    // 8. CDE PREP CHECKLIST
+    // ===========================================================
+
+    function renderChecklist() {
+      const visibleItems = CHECKLIST_ITEMS.filter(item => appState.division === 'senior' || item.division === 'junior');
+      const container = document.getElementById('checklist-items-container');
+
+      let doneCount = 0;
+      container.innerHTML = visibleItems.map(item => {
+        const isChecked = !!appState.checklistDone[item.id];
+        if (isChecked) doneCount++;
+
+        return `
+          <label class="cursor-pointer flex items-start gap-3 p-4 rounded-2xl border-2 transition ${isChecked ? 'bg-emerald-50/70 border-emerald-400' : 'bg-white border-slate-200 hover:border-[#004c97]/40'}">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-1 w-5 h-5 accent-[#004c97] rounded cursor-pointer shrink-0" />
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase text-[#004c97] bg-[#e6f0fa] px-2 py-0.5 rounded-full">${item.group}</span>
+                ${item.division === 'senior' ? '<span class="text-[10px] font-bold bg-[#ffc845] text-[#004c97] px-2 py-0.5 rounded-full">HS</span>' : ''}
+              </div>
+              <p class="text-xs sm:text-sm font-semibold mt-1.5 ${isChecked ? 'line-through text-slate-500' : 'text-slate-800'}">${item.text}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const pct = visibleItems.length > 0 ? Math.round((doneCount / visibleItems.length) * 100) : 0;
+      document.getElementById('checklist-progress-label').textContent = `${doneCount} / ${visibleItems.length} Completed (${pct}%)`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+      document.getElementById('header-progress-text').textContent = `${pct}%`;
+    }
+
+    function toggleChecklistItem(id) {
+      appState.checklistDone[id] = !appState.checklistDone[id];
+      saveState();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      appState.checklistDone = {};
+      saveState();
+      renderChecklist();
+      showToast('CDE Prep Checklist reset.', 'info');
+    }
+
+    // ===========================================================
+    // 9. SENIOR HORSE MANAGEMENT & SCENARIOS (HS EXCLUSIVE)
+    // ===========================================================
+
+    function generateAllSeniorScenarios() {
+      // Scenario 1: Feed Ration Balancing (Randomized Horse Weight & Workload)
+      const weights = [950, 1000, 1100, 1200];
+      const hw = weights[Math.floor(Math.random() * weights.length)];
+      const totalRate = 0.02; // 2.0% BW total daily dry feed
+      const totalFeed = Math.round(hw * totalRate);
+      const maxSingleGrain = +(hw * 0.005).toFixed(1);
+
+      // Scenario 2: Health, Parasite & Vaccination Program
+      const healthCases = [
+        {
+          prompt: `A Georgia 4-H/FFA member plans to haul a 6-year-old gelding from Macon, GA to the Perry State Fairgrounds in October. Which two health/regulatory items are strictly mandatory?`,
+          options: [
+            'Negative Coggins test within 12 months & Core EEE/WEE/West Nile/Tetanus/Rabies vaccination',
+            'Brucellosis ear tag & Dehorning certificate',
+            'Monthly ivermectin paste regardless of fecal egg count & hoof acrylic'
+          ],
+          correct: 0,
+          explain: 'Georgia state regulations and FFA exhibitions require a valid negative Coggins (EIA) certificate within 12 months, and mosquito-borne EEE/WNV vaccines are critical in Georgia.'
+        },
+        {
+          prompt: `A boarding barn performs spring Fecal Egg Counts (FEC) and finds two horses shedding >500 strongyle eggs per gram (high shedders), while six horses shed <100 EPG. What is the modern AAEP parasite control recommendation?`,
+          options: [
+            'Deworm all horses every 30 days with the same paste',
+            'Target deworming toward high shedders and include a tapeworm/encysted small strongyle treatment in fall/spring rather than calendar-based rotational deworming',
+            'Never deworm adult horses'
+          ],
+          correct: 1,
+          explain: 'Strategic targeted deworming based on Fecal Egg Counts slows anthelmintic resistance by treating high shedders and seasonal tapeworms/encysted cyathostomins.'
+        }
+      ];
+      const selectedHealth = healthCases[Math.floor(Math.random() * healthCases.length)];
+
+      // Scenario 3: Breeding & Pedigree / Coat Color Genetics
+      const breedingCases = [
+        {
+          prompt: `A breeder crosses a homozygous Bay stallion (EE AA) with a Chestnut mare (ee aa). What percentage of foals will be Bay?`,
+          options: ['25% Bay', '50% Bay', '100% Bay'],
+          correct: 2,
+          explain: 'Because the stallion is homozygous dominant for both Extension (EE) and Agouti (AA), every foal inherits E and A (Ee Aa), resulting in 100% Bay offspring.'
+        },
+        {
+          prompt: `A mare is bred on April 10. Using the standard 338-day equine gestation average, when is her expected foaling window?`,
+          options: ['Early January of the following year', 'Mid-March of the following year (~March 14)', 'Late June of the following year'],
+          correct: 1,
+          explain: '336–340 days (~11 months) after April 10 falls in mid-March of the following year.'
+        }
+      ];
+      const selectedBreeding = breedingCases[Math.floor(Math.random() * breedingCases.length)];
+
+      appState.seniorScenarios = {
+        ration: { hw, totalFeed, maxSingleGrain },
+        health: selectedHealth,
+        breeding: selectedBreeding
+      };
+
+      renderSeniorScenarios();
+    }
+
+    function renderSeniorScenarios() {
+      const { ration, health, breeding } = appState.seniorScenarios;
+      if (!ration) return;
+
+      const grid = document.getElementById('senior-scenarios-grid');
+      grid.innerHTML = `
+        <!-- Scenario 1: Feed Ration Balancing -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-[#e6f0fa] text-[#004c97] px-2.5 py-0.5 rounded-full">Scenario 1 • Nutrition</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-2">Feed Ration Balancing Calculator</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              A moderately working <strong>${ration.hw} lb</strong> Quarter Horse requires <strong>2.0% of its body weight</strong> in total dry feed daily.
+            </p>
+            <div class="mt-3 space-y-2.5 text-xs">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">1. Total Daily Feed Needed (lbs/day):</label>
+                <input id="sen-q1-total" type="number" step="0.5" placeholder="e.g., 20" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">2. Max Grain Concentrate per Single Meal (0.5% BW):</label>
+                <input id="sen-q1-grain" type="number" step="0.1" placeholder="e.g., 5.0" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button onclick="checkSeniorRation()" class="w-full py-2.5 rounded-xl bg-[#004c97] hover:bg-[#00356b] text-white font-bold text-xs sm:text-sm">
+              Verify Ration Math
+            </button>
+            <div id="sen-fb-1" class="hidden mt-2.5 p-3 rounded-xl text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Scenario 2: Health & Parasite Program -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Scenario 2 • Herd Health</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-2">Vaccination &amp; Parasite Management</h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">${health.prompt}</p>
+            <div class="mt-3 space-y-2">
+              ${health.options.map((opt, idx) => `
+                <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+                  <input type="radio" name="sen-health-opt" value="${idx}" class="mt-0.5 accent-[#004c97]" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <button onclick="checkSeniorHealth()" class="w-full py-2.5 rounded-xl bg-[#004c97] hover:bg-[#00356b] text-white font-bold text-xs sm:text-sm">
+              Check Health Decision
+            </button>
+            <div id="sen-fb-2" class="hidden mt-2.5 p-3 rounded-xl text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Scenario 3: Breeding & Pedigree Decisions -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-[#ffc845]/40 text-[#004c97] px-2.5 py-0.5 rounded-full">Scenario 3 • Breeding</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-2">Equine Genetics &amp; Foaling Calendar</h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1">${breeding.prompt}</p>
+            <div class="mt-3 space-y-2">
+              ${breeding.options.map((opt, idx) => `
+                <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+                  <input type="radio" name="sen-breed-opt" value="${idx}" class="mt-0.5 accent-[#004c97]" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <button onclick="checkSeniorBreeding()" class="w-full py-2.5 rounded-xl bg-[#004c97] hover:bg-[#00356b] text-white font-bold text-xs sm:text-sm">
+              Check Breeding Decision
+            </button>
+            <div id="sen-fb-3" class="hidden mt-2.5 p-3 rounded-xl text-xs"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkSeniorRation() {
+      const { hw, totalFeed, maxSingleGrain } = appState.seniorScenarios.ration;
+      const uTotal = parseFloat(document.getElementById('sen-q1-total').value);
+      const uGrain = parseFloat(document.getElementById('sen-q1-grain').value);
+      const fb = document.getElementById('sen-fb-1');
+      fb.classList.remove('hidden');
+
+      if (Math.abs(uTotal - totalFeed) <= 0.2 && Math.abs(uGrain - maxSingleGrain) <= 0.2) {
+        fb.className = 'mt-2.5 p-3 rounded-xl text-xs bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `<strong>Spot On!</strong> ${hw} lbs × 2.0% = <strong>${totalFeed} lbs/day</strong> total feed, and ${hw} lbs × 0.5% = <strong>${maxSingleGrain} lbs</strong> max grain per meal.`;
+      } else {
+        fb.className = 'mt-2.5 p-3 rounded-xl text-xs bg-amber-50 border border-amber-300 text-amber-900';
+        fb.innerHTML = `<strong>Solution:</strong> Total feed = ${hw} × 0.02 = <strong>${totalFeed} lbs/day</strong>. Max single grain meal = ${hw} × 0.005 = <strong>${maxSingleGrain} lbs</strong>.`;
+      }
+    }
+
+    function checkSeniorHealth() {
+      const selected = document.querySelector('input[name="sen-health-opt"]:checked');
+      if (!selected) {
+        showToast('Please select a herd health option first.', 'warning');
+        return;
+      }
+      const { correct, explain } = appState.seniorScenarios.health;
+      const isRight = parseInt(selected.value, 10) === correct;
+      const fb = document.getElementById('sen-fb-2');
+      fb.classList.remove('hidden');
+      fb.className = `mt-2.5 p-3 rounded-xl text-xs ${isRight ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-amber-50 border border-amber-300 text-amber-900'}`;
+      fb.innerHTML = `<strong>${isRight ? 'Correct!' : 'Review:'}</strong> ${explain}`;
+    }
+
+    function checkSeniorBreeding() {
+      const selected = document.querySelector('input[name="sen-breed-opt"]:checked');
+      if (!selected) {
+        showToast('Please select a breeding/genetics option first.', 'warning');
+        return;
+      }
+      const { correct, explain } = appState.seniorScenarios.breeding;
+      const isRight = parseInt(selected.value, 10) === correct;
+      const fb = document.getElementById('sen-fb-3');
+      fb.classList.remove('hidden');
+      fb.className = `mt-2.5 p-3 rounded-xl text-xs ${isRight ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-amber-50 border border-amber-300 text-amber-900'}`;
+      fb.innerHTML = `<strong>${isRight ? 'Correct!' : 'Review:'}</strong> ${explain}`;
+    }
+
+    // ===========================================================
+    // 10. INITIALIZATION
+    // ===========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Apply saved division UI without firing startup toast
+      const btnJunior = document.getElementById('btn-div-junior');
+      const btnSenior = document.getElementById('btn-div-senior');
+      const badge = document.getElementById('header-division-badge');
+      const seniorTabBtn = document.getElementById('nav-tab-senior');
+
+      if (appState.division === 'senior') {
+        btnSenior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#ffc845] text-[#004c97] shadow';
+        btnJunior.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-white/80 hover:text-white';
+        badge.textContent = 'Senior Division (HS)';
+        seniorTabBtn.classList.remove('hidden');
+      }
+
+      renderAnatomyModule();
+      renderBreedsAndColors();
+      renderQuizQuestions();
+      renderFlashcard();
+      generateNewJudgingClass();
+      renderVideoTimestamps();
+      renderChecklist();
+      generateAllSeniorScenarios();
+    });
+  </script>
+</body>
+</html>
